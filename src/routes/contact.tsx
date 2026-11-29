@@ -139,7 +139,36 @@ function Contact() {
               Contact information has not been configured yet.
             </p>
           )}
-        </div>
+                </div>
+
+        {/* Office map */}
+        {site.officeAddress && (
+          <iframe
+            title="Office location map"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(site.officeAddress)}&output=embed`}
+            className="mt-6 h-64 w-full rounded-md border"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        )}
+
+        {/* Social links */}
+        {site.socialLinks?.length > 0 && (
+          <ul className="mt-6 flex flex-wrap gap-4 text-sm">
+            {site.socialLinks.map((social) => (
+              <li key={social.url}>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  {social.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </>
   );
