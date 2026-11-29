@@ -3,6 +3,7 @@ import { Mail, Phone, MessageCircle, MapPin, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Placeholder, pageHead } from "@/components/site/PageHeader";
 import { useServices, useSite } from "@/lib/site-data";
+import { useAdminOnlineStatus } from "@/lib/use-admin-online-status";
 
 export const Route = createFileRoute("/contact")({
   head: () => pageHead("Contact Us | Corporate Tax Bangladesh Bangladesh", "Get in touch to request a tax or VAT consultation in Bangladesh.", "/contact"),
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
+  const isAdminOnline = useAdminOnlineStatus();
   const site = useSite();
   const wa = site.whatsappNumber
     ? `https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(site.whatsappMessage)}`
@@ -40,7 +42,24 @@ function Contact() {
           </div>
         </div>
         <div>
-          <h2 className="text-xl font-semibold">Contact details</h2>
+          <div className="flex flex-wrap items-center gap-3">
+  <h2 className="text-xl font-semibold">Contact details</h2>
+
+  <span
+    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+      isAdminOnline
+        ? "bg-green-50 text-green-700"
+        : "bg-slate-100 text-slate-500"
+    }`}
+  >
+    <span
+      className={`h-2 w-2 rounded-full ${
+        isAdminOnline ? "bg-green-500" : "bg-slate-400"
+      }`}
+    />
+    {isAdminOnline ? "Online now" : "Currently offline"}
+  </span>
+</div>
           {items.length ? (
             <ul className="mt-4 space-y-4">
               {items.map((i) => (

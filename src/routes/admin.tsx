@@ -81,6 +81,33 @@ function AdminLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [newInquiryCount, setNewInquiryCount] = useState(0);
 
+  useEffect(() => {
+  const userId = session?.user?.id;
+
+  if (!userId || !isAdmin) return;
+
+  const channel = supabase.channel("admin-presence", {
+    config: {
+      presence: {
+        key: userId,
+      },
+    },
+  });
+
+  channel.subscribe(async (status) => {
+    if (status === "SUBSCRIBED") {
+      await channel.track({
+        user_id: userId,
+        online_at: new Date().toISOString(),
+      });
+    }
+  });
+
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}, [session?.user?.id, isAdmin]);
+
   // Authentication and authorization
   useEffect(() => {
     if (loading) return;
