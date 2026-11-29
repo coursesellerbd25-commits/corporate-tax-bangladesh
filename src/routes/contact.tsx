@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageHeader, pageHead } from "@/components/site/PageHeader";
 import { useSite } from "@/lib/site-data";
+import { useAdminOnlineStatus } from "@/lib/use-admin-online-status";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/contact")({
 
 function Contact() {
   const site = useSite();
+  const isAdminOnline = useAdminOnlineStatus();
 
   const wa = site.whatsappNumber
     ? `https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(site.whatsappMessage || "")}`
@@ -93,9 +95,27 @@ function Contact() {
         </div>
 
         <div>
-          <h2 className="text-xl font-semibold">
-            Contact details
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+  <h2 className="text-xl font-semibold">
+    Contact details
+  </h2>
+
+  <span
+    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+      isAdminOnline
+        ? "bg-green-50 text-green-700"
+        : "bg-slate-100 text-slate-500"
+    }`}
+  >
+    <span
+      className={`h-2 w-2 rounded-full ${
+        isAdminOnline ? "bg-green-500" : "bg-slate-400"
+      }`}
+    />
+
+    {isAdminOnline ? "Online now" : "Currently offline"}
+  </span>
+</div>
 
           {items.length > 0 ? (
             <ul className="mt-4 space-y-4">
