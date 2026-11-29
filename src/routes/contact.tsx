@@ -135,8 +135,10 @@ function Contact() {
               })}
             </ul>
           ) : (
-            <p className="mt-4 text-muted-foreground">
-              Contact information has not been configured yet.
+            <p className="mt-4">
+              <span className="text-muted-foreground">
+                Contact information has not been configured yet.
+              </span>
             </p>
           )}
                 </div>
