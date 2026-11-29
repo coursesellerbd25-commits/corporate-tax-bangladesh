@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Users,
   X,
+  UserRound,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +52,12 @@ const navigation = [
     description: "Business information",
     href: "/admin/settings",
     icon: Settings,
+  },
+  {
+    label: "My Profile",
+    description: "Manage your personal account",
+    href: "/admin/profile",
+    icon: UserRound,
   },
   {
     label: "Team Management",
@@ -391,20 +398,33 @@ function AdminLayout() {
 
             <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#243653] text-sm font-bold text-[#D9AA63]">
-                A
-              </div>
+            <Link
+  to="/admin/profile"
+  className="flex items-center gap-2.5 rounded-xl p-1.5 transition hover:bg-slate-100"
+  title="Manage my profile"
+>
+  <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#243653] text-sm font-bold text-[#D9AA63]">
+    {session?.user?.user_metadata?.avatar_url ? (
+      <img
+        src={session.user.user_metadata.avatar_url}
+        alt="Admin profile"
+        className="h-full w-full object-cover"
+      />
+    ) : (
+      (session?.user?.email?.[0] ?? "A").toUpperCase()
+    )}
+  </div>
 
-              <div className="hidden sm:block">
-                <p className="text-xs font-semibold text-[#243653]">
-                  Administrator
-                </p>
-                <p className="text-[10px] text-slate-400">
-                  System access
-                </p>
-              </div>
-            </div>
+  <div className="hidden sm:block">
+    <p className="max-w-[160px] truncate text-xs font-semibold text-[#243653]">
+      {session?.user?.email ?? "Administrator"}
+    </p>
+
+    <p className="text-[10px] text-slate-400">
+      My Profile
+    </p>
+  </div>
+</Link>
           </div>
         </header>
 
