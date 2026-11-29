@@ -3,7 +3,6 @@ import { Mail, Phone, MessageCircle, MapPin, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Placeholder, pageHead } from "@/components/site/PageHeader";
 import { useServices, useSite } from "@/lib/site-data";
-import { useAdminOnlineStatus } from "@/lib/use-admin-online-status";
 
 export const Route = createFileRoute("/contact")({
   head: () => pageHead("Contact Us | Corporate Tax Bangladesh Bangladesh", "Get in touch to request a tax or VAT consultation in Bangladesh.", "/contact"),
@@ -11,7 +10,6 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
-  const isAdminOnline = useAdminOnlineStatus();
   const site = useSite();
   const wa = site.whatsappNumber
     ? `https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(site.whatsappMessage)}`

@@ -28,6 +28,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAboutRouteImport } from './routes/admin.about'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
+import { Route as AdminProfileRouteImport } from './routes/admin.profile'
 import { Route as AdminServicesRouteImport } from './routes/admin.services'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTeamRouteImport } from './routes/admin.team'
@@ -38,10 +39,13 @@ import { Route as AdminContentIndexRouteImport } from './routes/admin.content.in
 import { Route as AdminContentAboutRouteImport } from './routes/admin.content.about'
 import { Route as AdminContentBusinessSolutionsRouteImport } from './routes/admin.content.business-solutions'
 import { Route as AdminContentContactRouteImport } from './routes/admin.content.contact'
+import { Route as AdminContentDisclaimerRouteImport } from './routes/admin.content.disclaimer'
 import { Route as AdminContentFaqsRouteImport } from './routes/admin.content.faqs'
 import { Route as AdminContentHomeRouteImport } from './routes/admin.content.home'
+import { Route as AdminContentPolicyRouteImport } from './routes/admin.content.policy'
 import { Route as AdminContentResourcesRouteImport } from './routes/admin.content.resources'
 import { Route as AdminContentServicesRouteImport } from './routes/admin.content.services'
+import { Route as AdminContentTermsRouteImport } from './routes/admin.content.terms'
 import { Route as AdminContentTrainingRouteImport } from './routes/admin.content.training'
 import { Route as ServicesCategoryIndexRouteImport } from './routes/services.$category.index'
 import { Route as ServicesCategorySlugRouteImport } from './routes/services.$category.$slug'
@@ -141,6 +145,11 @@ const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
   path: '/inquiries',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminProfileRoute = AdminProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminServicesRoute = AdminServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -192,6 +201,11 @@ const AdminContentContactRoute = AdminContentContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => AdminContentRoute,
 } as any)
+const AdminContentDisclaimerRoute = AdminContentDisclaimerRouteImport.update({
+  id: '/disclaimer',
+  path: '/disclaimer',
+  getParentRoute: () => AdminContentRoute,
+} as any)
 const AdminContentFaqsRoute = AdminContentFaqsRouteImport.update({
   id: '/faqs',
   path: '/faqs',
@@ -202,6 +216,11 @@ const AdminContentHomeRoute = AdminContentHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AdminContentRoute,
 } as any)
+const AdminContentPolicyRoute = AdminContentPolicyRouteImport.update({
+  id: '/policy',
+  path: '/policy',
+  getParentRoute: () => AdminContentRoute,
+} as any)
 const AdminContentResourcesRoute = AdminContentResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
@@ -210,6 +229,11 @@ const AdminContentResourcesRoute = AdminContentResourcesRouteImport.update({
 const AdminContentServicesRoute = AdminContentServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => AdminContentRoute,
+} as any)
+const AdminContentTermsRoute = AdminContentTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => AdminContentRoute,
 } as any)
 const AdminContentTrainingRoute = AdminContentTrainingRouteImport.update({
@@ -247,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/admin/about': typeof AdminAboutRoute
   '/admin/content': typeof AdminContentRouteWithChildren
   '/admin/inquiries': typeof AdminInquiriesRoute
+  '/admin/profile': typeof AdminProfileRoute
   '/admin/services': typeof AdminServicesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/team': typeof AdminTeamRoute
@@ -257,10 +282,13 @@ export interface FileRoutesByFullPath {
   '/admin/content/about': typeof AdminContentAboutRoute
   '/admin/content/business-solutions': typeof AdminContentBusinessSolutionsRoute
   '/admin/content/contact': typeof AdminContentContactRoute
+  '/admin/content/disclaimer': typeof AdminContentDisclaimerRoute
   '/admin/content/faqs': typeof AdminContentFaqsRoute
   '/admin/content/home': typeof AdminContentHomeRoute
+  '/admin/content/policy': typeof AdminContentPolicyRoute
   '/admin/content/resources': typeof AdminContentResourcesRoute
   '/admin/content/services': typeof AdminContentServicesRoute
+  '/admin/content/terms': typeof AdminContentTermsRoute
   '/admin/content/training': typeof AdminContentTrainingRoute
   '/services/$category/$slug': typeof ServicesCategorySlugRoute
   '/admin/content/': typeof AdminContentIndexRoute
@@ -283,6 +311,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/admin/about': typeof AdminAboutRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
+  '/admin/profile': typeof AdminProfileRoute
   '/admin/services': typeof AdminServicesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/team': typeof AdminTeamRoute
@@ -293,10 +322,13 @@ export interface FileRoutesByTo {
   '/admin/content/about': typeof AdminContentAboutRoute
   '/admin/content/business-solutions': typeof AdminContentBusinessSolutionsRoute
   '/admin/content/contact': typeof AdminContentContactRoute
+  '/admin/content/disclaimer': typeof AdminContentDisclaimerRoute
   '/admin/content/faqs': typeof AdminContentFaqsRoute
   '/admin/content/home': typeof AdminContentHomeRoute
+  '/admin/content/policy': typeof AdminContentPolicyRoute
   '/admin/content/resources': typeof AdminContentResourcesRoute
   '/admin/content/services': typeof AdminContentServicesRoute
+  '/admin/content/terms': typeof AdminContentTermsRoute
   '/admin/content/training': typeof AdminContentTrainingRoute
   '/services/$category/$slug': typeof ServicesCategorySlugRoute
   '/admin/content': typeof AdminContentIndexRoute
@@ -322,6 +354,7 @@ export interface FileRoutesById {
   '/admin/about': typeof AdminAboutRoute
   '/admin/content': typeof AdminContentRouteWithChildren
   '/admin/inquiries': typeof AdminInquiriesRoute
+  '/admin/profile': typeof AdminProfileRoute
   '/admin/services': typeof AdminServicesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/team': typeof AdminTeamRoute
@@ -332,10 +365,13 @@ export interface FileRoutesById {
   '/admin/content/about': typeof AdminContentAboutRoute
   '/admin/content/business-solutions': typeof AdminContentBusinessSolutionsRoute
   '/admin/content/contact': typeof AdminContentContactRoute
+  '/admin/content/disclaimer': typeof AdminContentDisclaimerRoute
   '/admin/content/faqs': typeof AdminContentFaqsRoute
   '/admin/content/home': typeof AdminContentHomeRoute
+  '/admin/content/policy': typeof AdminContentPolicyRoute
   '/admin/content/resources': typeof AdminContentResourcesRoute
   '/admin/content/services': typeof AdminContentServicesRoute
+  '/admin/content/terms': typeof AdminContentTermsRoute
   '/admin/content/training': typeof AdminContentTrainingRoute
   '/services/$category/$slug': typeof ServicesCategorySlugRoute
   '/admin/content/': typeof AdminContentIndexRoute
@@ -362,6 +398,7 @@ export interface FileRouteTypes {
     | '/admin/about'
     | '/admin/content'
     | '/admin/inquiries'
+    | '/admin/profile'
     | '/admin/services'
     | '/admin/settings'
     | '/admin/team'
@@ -372,10 +409,13 @@ export interface FileRouteTypes {
     | '/admin/content/about'
     | '/admin/content/business-solutions'
     | '/admin/content/contact'
+    | '/admin/content/disclaimer'
     | '/admin/content/faqs'
     | '/admin/content/home'
+    | '/admin/content/policy'
     | '/admin/content/resources'
     | '/admin/content/services'
+    | '/admin/content/terms'
     | '/admin/content/training'
     | '/services/$category/$slug'
     | '/admin/content/'
@@ -398,6 +438,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/about'
     | '/admin/inquiries'
+    | '/admin/profile'
     | '/admin/services'
     | '/admin/settings'
     | '/admin/team'
@@ -408,10 +449,13 @@ export interface FileRouteTypes {
     | '/admin/content/about'
     | '/admin/content/business-solutions'
     | '/admin/content/contact'
+    | '/admin/content/disclaimer'
     | '/admin/content/faqs'
     | '/admin/content/home'
+    | '/admin/content/policy'
     | '/admin/content/resources'
     | '/admin/content/services'
+    | '/admin/content/terms'
     | '/admin/content/training'
     | '/services/$category/$slug'
     | '/admin/content'
@@ -436,6 +480,7 @@ export interface FileRouteTypes {
     | '/admin/about'
     | '/admin/content'
     | '/admin/inquiries'
+    | '/admin/profile'
     | '/admin/services'
     | '/admin/settings'
     | '/admin/team'
@@ -446,10 +491,13 @@ export interface FileRouteTypes {
     | '/admin/content/about'
     | '/admin/content/business-solutions'
     | '/admin/content/contact'
+    | '/admin/content/disclaimer'
     | '/admin/content/faqs'
     | '/admin/content/home'
+    | '/admin/content/policy'
     | '/admin/content/resources'
     | '/admin/content/services'
+    | '/admin/content/terms'
     | '/admin/content/training'
     | '/services/$category/$slug'
     | '/admin/content/'
@@ -614,6 +662,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInquiriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/profile': {
+      id: '/admin/profile'
+      path: '/profile'
+      fullPath: '/admin/profile'
+      preLoaderRoute: typeof AdminProfileRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/services': {
       id: '/admin/services'
       path: '/services'
@@ -684,6 +739,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentContactRouteImport
       parentRoute: typeof AdminContentRoute
     }
+    '/admin/content/disclaimer': {
+      id: '/admin/content/disclaimer'
+      path: '/disclaimer'
+      fullPath: '/admin/content/disclaimer'
+      preLoaderRoute: typeof AdminContentDisclaimerRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
     '/admin/content/faqs': {
       id: '/admin/content/faqs'
       path: '/faqs'
@@ -698,6 +760,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentHomeRouteImport
       parentRoute: typeof AdminContentRoute
     }
+    '/admin/content/policy': {
+      id: '/admin/content/policy'
+      path: '/policy'
+      fullPath: '/admin/content/policy'
+      preLoaderRoute: typeof AdminContentPolicyRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
     '/admin/content/resources': {
       id: '/admin/content/resources'
       path: '/resources'
@@ -710,6 +779,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/admin/content/services'
       preLoaderRoute: typeof AdminContentServicesRouteImport
+      parentRoute: typeof AdminContentRoute
+    }
+    '/admin/content/terms': {
+      id: '/admin/content/terms'
+      path: '/terms'
+      fullPath: '/admin/content/terms'
+      preLoaderRoute: typeof AdminContentTermsRouteImport
       parentRoute: typeof AdminContentRoute
     }
     '/admin/content/training': {
@@ -740,10 +816,13 @@ interface AdminContentRouteChildren {
   AdminContentAboutRoute: typeof AdminContentAboutRoute
   AdminContentBusinessSolutionsRoute: typeof AdminContentBusinessSolutionsRoute
   AdminContentContactRoute: typeof AdminContentContactRoute
+  AdminContentDisclaimerRoute: typeof AdminContentDisclaimerRoute
   AdminContentFaqsRoute: typeof AdminContentFaqsRoute
   AdminContentHomeRoute: typeof AdminContentHomeRoute
+  AdminContentPolicyRoute: typeof AdminContentPolicyRoute
   AdminContentResourcesRoute: typeof AdminContentResourcesRoute
   AdminContentServicesRoute: typeof AdminContentServicesRoute
+  AdminContentTermsRoute: typeof AdminContentTermsRoute
   AdminContentTrainingRoute: typeof AdminContentTrainingRoute
   AdminContentIndexRoute: typeof AdminContentIndexRoute
 }
@@ -752,10 +831,13 @@ const AdminContentRouteChildren: AdminContentRouteChildren = {
   AdminContentAboutRoute: AdminContentAboutRoute,
   AdminContentBusinessSolutionsRoute: AdminContentBusinessSolutionsRoute,
   AdminContentContactRoute: AdminContentContactRoute,
+  AdminContentDisclaimerRoute: AdminContentDisclaimerRoute,
   AdminContentFaqsRoute: AdminContentFaqsRoute,
   AdminContentHomeRoute: AdminContentHomeRoute,
+  AdminContentPolicyRoute: AdminContentPolicyRoute,
   AdminContentResourcesRoute: AdminContentResourcesRoute,
   AdminContentServicesRoute: AdminContentServicesRoute,
+  AdminContentTermsRoute: AdminContentTermsRoute,
   AdminContentTrainingRoute: AdminContentTrainingRoute,
   AdminContentIndexRoute: AdminContentIndexRoute,
 }
@@ -768,6 +850,7 @@ interface AdminRouteChildren {
   AdminAboutRoute: typeof AdminAboutRoute
   AdminContentRoute: typeof AdminContentRouteWithChildren
   AdminInquiriesRoute: typeof AdminInquiriesRoute
+  AdminProfileRoute: typeof AdminProfileRoute
   AdminServicesRoute: typeof AdminServicesRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminTeamRoute: typeof AdminTeamRoute
@@ -778,6 +861,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAboutRoute: AdminAboutRoute,
   AdminContentRoute: AdminContentRouteWithChildren,
   AdminInquiriesRoute: AdminInquiriesRoute,
+  AdminProfileRoute: AdminProfileRoute,
   AdminServicesRoute: AdminServicesRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminTeamRoute: AdminTeamRoute,
