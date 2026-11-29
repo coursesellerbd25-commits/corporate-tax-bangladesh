@@ -208,102 +208,128 @@ Deno.serve(async (req: Request) => {
     // ACTION: CREATE ADMINISTRATOR
     // =========================================
 
-    if (action === "create") {
-      const email =
-        typeof body.email === "string"
-          ? body.email.trim().toLowerCase()
-          : "";
+    
+if (action === "create") {
+  // Only Main Admin can create administrator accounts
+  if (!callerIsMainAdmin) {
+    return response(
+      {
+        error: "Only a Main Admin can create administrator accounts.",
+      },
+      403,
+    );
+  }
 
-      const password =
-        typeof body.password === "string"
-          ? body.password
-          : "";
+  const email =
+    typeof body.email === "string"
+      ? body.email.trim().toLowerCase()
+      : "";
 
-      // Validate email
-      if (
-        !email ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-      ) {
-        return response(
-          { error: "Please provide a valid email address." },
-          400,
-        );
-      }
+  const password =
+    typeof body.password === "string"
+      ? body.password
+      : "";
 
-      // Validate password
-      if (password.length < 8) {
-        return response(
-          {
-            error: "Password must contain at least 8 characters.",
-          },
-          400,
-        );
-      }
+  const role =
+    body.role === "main_admin"
+      ? "main_admin"
+      : body.role === "admin"
+        ? "admin"
+        : null;
 
-      // Create Supabase Auth account
-      const {
-        data: { user: newUser },
-        error: createError,
-      } = await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
+  // Validate email
+  if (
+    !email ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return response(
+      { error: "Please provide a valid email address." },
+      400,
+    );
+  }
+
+  // Validate password
+  if (password.length < 8) {
+    return response(
+      {
+        error: "Password must contain at least 8 characters.",
+      },
+      400,
+    );
+  }
+
+  // Validate role
+  if (!role) {
+    return response(
+      {
+        error: "Please select a valid administrator role.",
+      },
+      400,
+    );
+  }
+
+  // Create Supabase Auth account
+  const {
+    data: { user: newUser },
+    error: createError,
+  } = await supabaseAdmin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+
+  if (createError || !newUser) {
+    return response(
+      {
+        error:
+          createError?.message ??
+          "Could not create administrator account.",
+      },
+      400,
+    );
+  }
+
+  // Assign selected administrator role
+  const { error: insertRoleError } =
+    await supabaseAdmin
+      .from("user_roles")
+      .insert({
+        user_id: newUser.id,
+        role,
       });
 
-      if (createError || !newUser) {
-        return response(
-          {
-            error:
-              createError?.message ??
-              "Could not create administrator account.",
-          },
-          400,
-        );
-      }
+  // Roll back Auth account if role assignment fails
+  if (insertRoleError) {
+    console.error(
+      "Administrator role assignment failed:",
+      insertRoleError,
+    );
 
-      // Assign admin role
-      const { error: insertRoleError } =
-        await supabaseAdmin
-          .from("user_roles")
-          .insert({
-            user_id: newUser.id,
-            role: "admin",
-          });
+    await supabaseAdmin.auth.admin.deleteUser(newUser.id);
 
-      // Rollback account if role assignment fails
-      if (insertRoleError) {
-        console.error(
-          "Administrator role assignment failed:",
-          insertRoleError,
-        );
+    return response(
+      {
+        error:
+          "The account was created, but role assignment failed. The account creation was rolled back.",
+      },
+      500,
+    );
+  }
 
-        await supabaseAdmin.auth.admin.deleteUser(
-          newUser.id,
-        );
-
-        return response(
-          {
-            error:
-              "The account was created, but administrator role assignment failed. The account creation was rolled back.",
-          },
-          500,
-        );
-      }
-
-      return response(
-        {
-          message: "Administrator created successfully.",
-          member: {
-            id: newUser.id,
-            email: newUser.email ?? "",
-            role: "admin",
-            created_at: newUser.created_at,
-            last_sign_in_at: newUser.last_sign_in_at,
-          },
-        },
-        201,
-      );
-    }
+  return response(
+    {
+      message: "Administrator created successfully.",
+      member: {
+        id: newUser.id,
+        email: newUser.email ?? "",
+        role,
+        created_at: newUser.created_at,
+        last_sign_in_at: newUser.last_sign_in_at,
+      },
+    },
+    201,
+  );
+}
 
     // =========================================
     // ACTION: DELETE ADMINISTRATOR

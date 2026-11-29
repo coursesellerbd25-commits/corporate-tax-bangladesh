@@ -93,6 +93,9 @@ function AdminTeamPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<
+    "admin" | "main_admin"
+  >("admin");
 
   // Fetch the administrator team and current authenticated user.
   const teamQuery = useQuery<TeamData>({
@@ -130,6 +133,7 @@ function AdminTeamPage() {
     mutationFn: async (values: {
       email: string;
       password: string;
+      role: "admin" | "main_admin";
     }) => {
       const { data, error } =
         await supabase.functions.invoke<TeamResponse>("admin-team", {
@@ -137,6 +141,7 @@ function AdminTeamPage() {
             action: "create",
             email: values.email,
             password: values.password,
+            role: values.role,
           },
         });
 
@@ -157,13 +162,14 @@ function AdminTeamPage() {
       setEmail("");
       setPassword("");
       setShowPassword(false);
+      setSelectedRole("admin");
 
       await queryClient.invalidateQueries({
         queryKey: ["admin-team"],
       });
 
       toast.success(
-        `Administrator account created for ${member.email}.`,
+        `${member.role === "main_admin" ? "Main administrator" : "Administrator"} account created for ${member.email}.`,
       );
     },
 
@@ -229,6 +235,7 @@ function AdminTeamPage() {
     createAdminMutation.mutate({
       email: normalizedEmail,
       password,
+      role: selectedRole,
     });
   };
 
@@ -438,6 +445,36 @@ function AdminTeamPage() {
               </div>
             </div>
 
+            {/* Administrator role */}
+{isMainAdmin && (
+  <div className="space-y-2">
+    <Label
+      htmlFor="admin-role"
+      className="text-sm font-medium text-slate-700"
+    >
+      Administrator role
+    </Label>
+
+    <select
+      id="admin-role"
+      value={selectedRole}
+      onChange={(event) =>
+        setSelectedRole(
+          event.target.value as "admin" | "main_admin",
+        )
+      }
+      className="h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[#B7792B]/30"
+    >
+      <option value="admin">Administrator</option>
+      <option value="main_admin">Main administrator</option>
+    </select>
+
+    <p className="text-xs text-slate-400">
+      Main administrators can manage other administrator accounts.
+    </p>
+  </div>
+)}
+
             {/* Password */}
             <div className="space-y-2">
               <Label
@@ -499,8 +536,8 @@ function AdminTeamPage() {
               />
 
               <span>
-                The new account will be created with the
-                Administrator role, not Main administrator.
+                The account will receive the selected role and its
+                corresponding administrative permissions.
               </span>
             </div>
 
@@ -519,7 +556,7 @@ function AdminTeamPage() {
                 <UserPlus size={16} className="mr-2" />
               )}
 
-              Create administrator
+              Create account
             </Button>
           </div>
         </form>
