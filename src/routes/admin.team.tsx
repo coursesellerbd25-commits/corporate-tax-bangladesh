@@ -195,7 +195,7 @@ function AdminTeamPage() {
         queryKey: ["admin-team"],
       });
 
-      toast.success("Administrator deleted successfully.");
+      toast.success("Administrator access removed successfully.");
     },
 
     onError: (error) => {
@@ -609,7 +609,6 @@ function AdminTeamPage() {
 
                   {/* Delete action */}
                   {isMainAdmin &&
-                    member.role === "admin" &&
                     member.id !== currentUserId && (
                       <Button
                         variant="outline"
@@ -617,7 +616,7 @@ function AdminTeamPage() {
                         disabled={deleteAdminMutation.isPending}
                         onClick={() => {
                           const confirmed = window.confirm(
-                            `Are you sure you want to delete administrator ${member.email}? This action cannot be undone.`,
+                            `Are you sure you want to remove administrator access for ${member.email}? Their account and previous work will remain, but they will lose access to the admin dashboard.`,
                           );
 
                           if (confirmed) {
@@ -635,7 +634,7 @@ function AdminTeamPage() {
                           <Trash2 size={15} className="mr-2" />
                         )}
 
-                        Delete
+                        Remove access
                       </Button>
                     )}
                 </div>

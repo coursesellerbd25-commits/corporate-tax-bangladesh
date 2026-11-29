@@ -309,122 +309,110 @@ Deno.serve(async (req: Request) => {
     // ACTION: DELETE ADMINISTRATOR
     // =========================================
 
-    if (action === "delete") {
-      // Only Main Admin can delete administrators
-      if (!callerIsMainAdmin) {
-        return response(
-          {
-            error:
-              "Only the Main Admin can delete administrator accounts.",
-          },
-          403,
-        );
-      }
+    
+if (action === "delete") {
+  // Only Main Admin can remove administrator access
+  if (!callerIsMainAdmin) {
+    return response(
+      {
+        error:
+          "Only a Main Admin can remove administrator access.",
+      },
+      403,
+    );
+  }
 
-      const targetUserId =
-        typeof body.userId === "string"
-          ? body.userId.trim()
-          : "";
+  const targetUserId =
+    typeof body.userId === "string"
+      ? body.userId.trim()
+      : "";
 
-      if (!targetUserId) {
-        return response(
-          { error: "Administrator user ID is required." },
-          400,
-        );
-      }
+  if (!targetUserId) {
+    return response(
+      { error: "Administrator user ID is required." },
+      400,
+    );
+  }
 
-      // Prevent deleting yourself
-      if (targetUserId === user.id) {
-        return response(
-          {
-            error: "You cannot delete your own administrator account.",
-          },
-          400,
-        );
-      }
+  // Prevent removing your own access
+  if (targetUserId === user.id) {
+    return response(
+      {
+        error: "You cannot remove your own administrator access.",
+      },
+      400,
+    );
+  }
 
-      // -----------------------------------------
-      // Verify the target user's role
-      // -----------------------------------------
+  // Verify target administrator roles
+  const { data: targetRoles, error: targetRoleError } =
+    await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", targetUserId);
 
-      const { data: targetRoles, error: targetRoleError } =
-        await supabaseAdmin
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", targetUserId);
+  if (targetRoleError) {
+    console.error("Target role lookup failed:", targetRoleError);
 
-      if (targetRoleError) {
-        console.error(
-          "Target administrator role lookup failed:",
-          targetRoleError,
-        );
+    return response(
+      { error: "Could not verify the target administrator." },
+      500,
+    );
+  }
 
-        return response(
-          {
-            error: "Could not verify the target administrator.",
-          },
-          500,
-        );
-      }
+  const targetIsAdmin = (targetRoles ?? []).some(
+    (item) =>
+      item.role === "admin" ||
+      item.role === "main_admin",
+  );
 
-      const targetIsMainAdmin = (targetRoles ?? []).some(
-        (item) => item.role === "main_admin",
-      );
+  if (!targetIsAdmin) {
+    return response(
+      {
+        error: "The selected user is not an administrator.",
+      },
+      404,
+    );
+  }
 
-      const targetIsAdmin = (targetRoles ?? []).some(
-        (item) => item.role === "admin",
-      );
+  // Remove administrative roles only.
+  // Keep the Supabase Auth account and all other data.
+  const { data: removedRoles, error: removeRoleError } =
+    await supabaseAdmin
+      .from("user_roles")
+      .delete()
+      .eq("user_id", targetUserId)
+      .in("role", ["admin", "main_admin"])
+      .select("role");
 
-      // Never delete the Main Admin
-      if (targetIsMainAdmin) {
-        return response(
-          {
-            error: "The Main Admin account cannot be deleted.",
-          },
-          403,
-        );
-      }
+  if (removeRoleError) {
+    console.error(
+      "Administrator access removal failed:",
+      removeRoleError,
+    );
 
-      // Target must actually have an admin role
-      if (!targetIsAdmin) {
-        return response(
-          {
-            error: "The selected user is not an administrator.",
-          },
-          404,
-        );
-      }
+    return response(
+      {
+        error: "Could not remove administrator access.",
+      },
+      500,
+    );
+  }
 
-      // -----------------------------------------
-      // Delete Auth user
-      // -----------------------------------------
+  if (!removedRoles || removedRoles.length === 0) {
+    return response(
+      {
+        error: "No administrator roles were found to remove.",
+      },
+      404,
+    );
+  }
 
-      const { error: deleteUserError } =
-        await supabaseAdmin.auth.admin.deleteUser(
-          targetUserId,
-        );
-
-      if (deleteUserError) {
-        console.error(
-          "Administrator deletion failed:",
-          deleteUserError,
-        );
-
-        return response(
-          {
-            error:
-              deleteUserError.message ??
-              "Could not delete administrator account.",
-          },
-          500,
-        );
-      }
-
-      return response({
-        message: "Administrator deleted successfully.",
-        deletedUserId: targetUserId,
-      });
-    }
+  return response({
+    message: "Administrator access removed successfully.",
+    removedUserId: targetUserId,
+  });
+}
 
     // =========================================
     // UNKNOWN ACTION
