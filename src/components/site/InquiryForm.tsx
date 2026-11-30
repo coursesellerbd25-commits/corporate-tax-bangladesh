@@ -65,6 +65,14 @@ export function InquiryForm({ defaultService = "", title = "Your consultation re
   const simpleSelects = [
     { name: "clientCategory" as const, label: "Individual or business", options: [{ value: "individual", label: "Individual" }, { value: "business", label: "Business" }, { value: "other", label: "Other" }] },
     { name: "contactMethod" as const, label: "Preferred contact method", options: [{ value: "email", label: "Email" }, { value: "phone", label: "Phone" }, { value: "whatsapp", label: "WhatsApp" }] },
+  {
+    name: "language" as const,
+    label: "Preferred language",
+    options: [
+      { value: "english", label: "English" },
+      { value: "bangla", label: "বাংলা (Bangla)" },
+    ],
+  },
   ];
 
   return (
@@ -92,6 +100,23 @@ export function InquiryForm({ defaultService = "", title = "Your consultation re
             <FormItem className="min-w-0"><FormLabel>{item.label}</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={form.formState.isSubmitting}><FormControl><SelectTrigger className={selectCls}><SelectValue /></SelectTrigger></FormControl><SelectContent>{item.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select><FormMessage /></FormItem>
           )} />)}
           <FormField control={form.control} name="preferredDate" render={({ field }) => <FormItem><FormLabel>Preferred consultation date (optional)</FormLabel><FormControl><Input {...field} type="date" min={new Date().toISOString().slice(0, 10)} className="h-11" /></FormControl><FormMessage /></FormItem>} />
+          <FormField
+  control={form.control}
+  name="preferredTime"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Preferred consultation time</FormLabel>
+      <FormControl>
+        <Input
+          {...field}
+          type="time"
+          className="h-11"
+        />
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
           <FormField control={form.control} name="message" render={({ field }) => <FormItem className="sm:col-span-2"><FormLabel>Message</FormLabel><FormControl><Textarea {...field} maxLength={1500} rows={5} /></FormControl><p className="text-sm text-muted-foreground">Do not include national ID numbers, bank details, tax documents, or passwords.</p><FormMessage /></FormItem>} />
           <div hidden aria-hidden><label htmlFor="inquiry-website">Website</label><input id="inquiry-website" tabIndex={-1} autoComplete="off" {...form.register("website")} /></div>
           <FormField control={form.control} name="consent" render={({ field }) => <FormItem className="sm:col-span-2"><div className="flex items-start gap-3"><FormControl><Checkbox checked={field.value} onCheckedChange={(value) => field.onChange(value === true)} className="mt-1" /></FormControl><FormLabel className="font-normal leading-relaxed">I agree to be contacted about this enquiry and have read the <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>.</FormLabel></div><FormMessage /></FormItem>} />
