@@ -31,6 +31,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useCatalog } from "@/lib/catalog-data";
+import { courses, COURSE_PREFIX } from "@/content/catalog";
 
 export const Route = createFileRoute("/admin/inquiries")({
   component: AdminInquiriesPage,
@@ -183,6 +185,7 @@ function StatCard({
 
 function AdminInquiriesPage() {
   const queryClient = useQueryClient();
+  const catalog = useCatalog();
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -204,11 +207,57 @@ function AdminInquiriesPage() {
   });
 
   const inquiries = inquiriesQuery.data ?? [];
+  const getServiceDetails = (serviceSlug: string | null) => {
+  if (!serviceSlug) {
+    return {
+      category: "Not specified",
+      service: "Not specified",
+    };
+  }
+
+  // Handle training courses separately
+  if (serviceSlug.startsWith(COURSE_PREFIX)) {
+    const courseSlug = serviceSlug.slice(COURSE_PREFIX.length);
+
+    const course = courses.find(
+      (item) => item.slug === courseSlug
+    );
+
+    return {
+      category: "Training & Courses",
+      service: course?.title ?? formatLabel(courseSlug),
+    };
+  }
+
+  // Find the service inside the dynamic website catalogue
+  for (const category of catalog) {
+    const service = category.services.find(
+      (item) => item.slug === serviceSlug
+    );
+
+    if (service) {
+      return {
+        category: category.title,
+        service: service.title,
+      };
+    }
+  }
+
+  // Fallback for old or unavailable catalogue entries
+  return {
+    category: "Not found in current catalogue",
+    service: formatLabel(serviceSlug),
+  };
+};
 
   const selectedInquiry = useMemo(
     () => inquiries.find((inquiry) => inquiry.id === selectedId) ?? null,
     [inquiries, selectedId],
   );
+
+  const selectedServiceDetails = selectedInquiry
+  ? getServiceDetails(selectedInquiry.service_slug)
+  : null;
 
   const filteredInquiries = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -838,10 +887,16 @@ function AdminInquiriesPage() {
                   />
 
                   <InfoItem
-                    icon={FileText}
-                    label="Requested service"
-                    value={formatLabel(selectedInquiry.service_slug)}
-                  />
+  icon={FileText}
+  label="Service category"
+  value={selectedServiceDetails?.category}
+/>
+
+<InfoItem
+  icon={FileText}
+  label="Specific service"
+  value={selectedServiceDetails?.service}
+/>
                 </div>
               </section>
 
