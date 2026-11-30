@@ -197,6 +197,7 @@ Deno.serve(async (req: Request) => {
           role: roleMap.get(member.id),
           created_at: member.created_at,
           last_sign_in_at: member.last_sign_in_at,
+          avatar_url: member.user_metadata?.avatar_url ?? null,
         }));
 
       return response({
@@ -325,6 +326,7 @@ if (action === "create") {
         role,
         created_at: newUser.created_at,
         last_sign_in_at: newUser.last_sign_in_at,
+        avatar_url: newUser.user_metadata?.avatar_url ?? null,
       },
     },
     201,

@@ -34,6 +34,7 @@ type AdminMember = {
   role: "main_admin" | "admin";
   created_at: string | null;
   last_sign_in_at: string | null;
+  avatar_url: string | null;
 };
 
 type TeamResponse = {
@@ -605,9 +606,17 @@ function AdminTeamPage() {
               >
                 {/* Member identity */}
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#243653]/[0.07] text-sm font-semibold uppercase text-[#243653]">
-                    {member.email?.charAt(0) || "A"}
-                  </div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#243653] text-sm font-bold uppercase text-[#D9AA63]">
+  {member.avatar_url ? (
+    <img
+      src={member.avatar_url}
+      alt={`${member.email} profile`}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    member.email?.charAt(0) || "A"
+  )}
+</div>
 
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#243653]">
