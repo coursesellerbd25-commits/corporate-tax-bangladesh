@@ -17,6 +17,11 @@ import {
   Settings2,
   RefreshCw,
   ImageIcon,
+  Plus,
+Trash2,
+ArrowUp,
+ArrowDown,
+Link2,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -31,9 +36,16 @@ export const Route = createFileRoute("/admin/settings")({
   component: AdminSettingsPage,
 });
 
+type FooterLink = {
+  label: string;
+  url: string;
+};
+
 type SettingsForm = {
   business_name: string;
   footer_description: string;
+  footer_services: FooterLink[];
+  footer_resources: FooterLink[];
   tagline: string;
   logo_url: string;
   consultant_name: string;
@@ -49,6 +61,23 @@ type SettingsForm = {
 const initialForm: SettingsForm = {
   business_name: "",
   footer_description: "",
+  footer_services: [
+  { label: "Individual Tax", url: "/services/taxation" },
+  { label: "Corporate Tax", url: "/services/taxation" },
+  { label: "VAT Consultancy", url: "/services/vat" },
+  { label: "Accounting", url: "/services/accounting" },
+  { label: "Business Registration", url: "/services/business-registration" },
+  { label: "Foreign Investment", url: "/services/foreign-investment" },
+],
+
+footer_resources: [
+  { label: "Tax Guides", url: "/resources" },
+  { label: "VAT Guides", url: "/resources" },
+  { label: "Blog", url: "/resources" },
+  { label: "FAQs", url: "/faqs" },
+  { label: "Training", url: "/training" },
+  { label: "Company Registration Process", url: "/company-registration" },
+],
   tagline: "",
   logo_url: "",
   consultant_name: "",
@@ -118,6 +147,163 @@ function FormField({
   );
 }
 
+function FooterLinksEditor({
+  title,
+  description,
+  links,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  links: FooterLink[];
+  onChange: (links: FooterLink[]) => void;
+}) {
+  const updateLink = (
+    index: number,
+    field: keyof FooterLink,
+    value: string
+  ) => {
+    onChange(
+      links.map((link, i) =>
+        i === index ? { ...link, [field]: value } : link
+      )
+    );
+  };
+
+  const addLink = () => {
+    onChange([...links, { label: "", url: "" }]);
+  };
+
+  const removeLink = (index: number) => {
+    onChange(links.filter((_, i) => i !== index));
+  };
+
+  const moveLink = (index: number, direction: -1 | 1) => {
+    const newIndex = index + direction;
+
+    if (newIndex < 0 || newIndex >= links.length) return;
+
+    const updated = [...links];
+
+    [updated[index], updated[newIndex]] = [
+      updated[newIndex],
+      updated[index],
+    ];
+
+    onChange(updated);
+  };
+
+  return (
+    <SettingsSection
+      icon={Link2}
+      title={title}
+      description={description}
+    >
+      <div className="space-y-4">
+        {links.map((link, index) => (
+          <div
+            key={index}
+            className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Link {index + 1}
+              </span>
+
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={index === 0}
+                  onClick={() => moveLink(index, -1)}
+                  className="h-8 w-8"
+                  title="Move up"
+                >
+                  <ArrowUp size={14} />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={index === links.length - 1}
+                  onClick={() => moveLink(index, 1)}
+                  className="h-8 w-8"
+                  title="Move down"
+                >
+                  <ArrowDown size={14} />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => removeLink(index)}
+                  className="h-8 w-8 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                  title="Delete link"
+                >
+                  <Trash2 size={14} />
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Link name</Label>
+
+                <Input
+                  value={link.label}
+                  onChange={(e) =>
+                    updateLink(index, "label", e.target.value)
+                  }
+                  placeholder="e.g. Corporate Tax Consultancy"
+                  maxLength={100}
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>URL</Label>
+
+                <Input
+                  value={link.url}
+                  onChange={(e) =>
+                    updateLink(index, "url", e.target.value)
+                  }
+                  placeholder="e.g. /services/corporate-tax"
+                  maxLength={500}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {links.length === 0 && (
+          <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center">
+            <Link2 className="mx-auto mb-2 text-slate-400" size={24} />
+
+            <p className="text-sm text-slate-500">
+              No links added yet.
+            </p>
+          </div>
+        )}
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={addLink}
+          className="w-full border-dashed border-[#B7792B]/50 text-[#243653] hover:bg-[#B7792B]/5"
+        >
+          <Plus size={16} className="mr-2" />
+          Add {title.replace("Footer ", "").replace("Links", "Link")}
+        </Button>
+      </div>
+    </SettingsSection>
+  );
+}
+
 function AdminSettingsPage() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<SettingsForm>(initialForm);
@@ -144,6 +330,13 @@ function AdminSettingsPage() {
     setForm({
       business_name: settingsQuery.data.business_name ?? "",
       footer_description: settingsQuery.data.footer_description ?? "",
+      footer_services: Array.isArray(settingsQuery.data.footer_services)
+  ? settingsQuery.data.footer_services
+  : initialForm.footer_services,
+
+footer_resources: Array.isArray(settingsQuery.data.footer_resources)
+  ? settingsQuery.data.footer_resources
+  : initialForm.footer_resources,
       tagline: settingsQuery.data.tagline ?? "",
       logo_url: settingsQuery.data.logo_url ?? "",
       consultant_name: settingsQuery.data.consultant_name ?? "",
@@ -163,6 +356,24 @@ function AdminSettingsPage() {
     setForm((current) => ({ ...current, [field]: value }));
     setHasChanges(true);
   };
+
+  const updateFooterServices = (links: FooterLink[]) => {
+  setForm((current) => ({
+    ...current,
+    footer_services: links,
+  }));
+
+  setHasChanges(true);
+};
+
+const updateFooterResources = (links: FooterLink[]) => {
+  setForm((current) => ({
+    ...current,
+    footer_resources: links,
+  }));
+
+  setHasChanges(true);
+};
 
   const handleLogoUpload = async (
   event: React.ChangeEvent<HTMLInputElement>
@@ -236,10 +447,54 @@ function AdminSettingsPage() {
         throw new Error("WhatsApp number must contain 8–15 digits.");
       }
 
+      const validateFooterLinks = (
+  links: FooterLink[],
+  sectionName: string
+) => {
+  const cleaned = links.map((link) => ({
+    label: link.label.trim(),
+    url: link.url.trim(),
+  }));
+
+  for (const link of cleaned) {
+    if (!link.label || !link.url) {
+      throw new Error(
+        `${sectionName}: every link must have both a name and a URL.`
+      );
+    }
+
+    const isInternalUrl =
+      link.url.startsWith("/") && !link.url.startsWith("//");
+
+    const isExternalUrl =
+      /^https?:\/\//i.test(link.url);
+
+    if (!isInternalUrl && !isExternalUrl) {
+      throw new Error(
+        `${sectionName}: URLs must start with / or https:// or http://.`
+      );
+    }
+  }
+
+  return cleaned;
+};
+
+const footerServices = validateFooterLinks(
+  form.footer_services,
+  "Main Services"
+);
+
+const footerResources = validateFooterLinks(
+  form.footer_resources,
+  "Resources"
+);
+
       const payload = {
         id: 1,
         business_name: form.business_name.trim() || null,
         footer_description: form.footer_description.trim() || null,
+        footer_services: footerServices,
+        footer_resources: footerResources,
         tagline: form.tagline.trim() || null,
         logo_url: form.logo_url.trim() || null,
         consultant_name: form.consultant_name.trim() || null,
@@ -278,6 +533,13 @@ function AdminSettingsPage() {
       setForm({
         business_name: settingsQuery.data.business_name ?? "",
         footer_description: settingsQuery.data.footer_description ?? "",
+        footer_services: Array.isArray(settingsQuery.data.footer_services)
+  ? settingsQuery.data.footer_services
+  : initialForm.footer_services,
+
+footer_resources: Array.isArray(settingsQuery.data.footer_resources)
+  ? settingsQuery.data.footer_resources
+  : initialForm.footer_resources,
         tagline: settingsQuery.data.tagline ?? "",
         logo_url: settingsQuery.data.logo_url ?? "",
         consultant_name: settingsQuery.data.consultant_name ?? "",
@@ -520,6 +782,22 @@ function AdminSettingsPage() {
     </div>
   </FormField>
 </SettingsSection>
+
+{/* Footer Main Services */}
+<FooterLinksEditor
+  title="Footer Main Services"
+  description="Manage the service links displayed in the Main Services column of your website footer."
+  links={form.footer_services}
+  onChange={updateFooterServices}
+/>
+
+{/* Footer Resources */}
+<FooterLinksEditor
+  title="Footer Resources"
+  description="Manage the resource links displayed in the Resources column of your website footer."
+  links={form.footer_resources}
+  onChange={updateFooterResources}
+/>
 
       {/* Contact information */}
       <SettingsSection
