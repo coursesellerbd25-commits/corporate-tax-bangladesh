@@ -19,20 +19,20 @@ import { fetchPublicTrainingProgram } from "@/lib/training-data";
 
 export const Route = createFileRoute("/training/$slug")({
   loader: async ({ params }) => {
-  const course = await fetchPublicTrainingProgram(params.slug);
+    const course = await fetchPublicTrainingProgram(params.slug);
 
-  if (!course) {
-    throw notFound();
-  }
+    if (!course) {
+      throw notFound();
+    }
 
-  return course;
-},
+    return course;
+  },
 
   head: ({ loaderData }) =>
     loaderData
       ? pageHead(
           `${loaderData.title} | Corporate Tax Bangladesh Training`,
-          loaderData.description,
+          loaderData.description || "Explore professional training courses at Corporate Tax Bangladesh.",
           `/training/${loaderData.slug}`
         )
       : {
@@ -48,16 +48,19 @@ export const Route = createFileRoute("/training/$slug")({
 function Course() {
   const c = Route.useLoaderData();
 
-  const details = [
+  const details: Array<[string, string]> = [
     ["Instructor", c.instructor],
     ["Duration", c.duration],
     ["Class schedule", c.schedule],
     ["Course fee", c.fee],
     ["Certificate", c.certificate],
-  ].filter(([, value]) => Boolean(value));
+  ].filter(
+    (item): item is [string, string] =>
+      typeof item[1] === "string" && item[1].trim().length > 0
+  );
 
   const faqs =
-    faqGroups.find((g) => g.category === "Training")?.items ?? [];
+    faqGroups.find((group) => group.category === "Training")?.items ?? [];
 
   return (
     <>
@@ -96,7 +99,7 @@ function Course() {
                       aria-hidden
                     />
 
-                    {objective}
+                    <span>{objective}</span>
                   </li>
                 ))}
               </ul>

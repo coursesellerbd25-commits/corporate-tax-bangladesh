@@ -19,6 +19,7 @@ export const Route = createFileRoute("/training/")({
       "Practical training in income tax, VAT, accounting, corporate compliance and online return filing in Bangladesh.",
       "/training"
     ),
+
   component: Training,
 });
 
@@ -28,12 +29,20 @@ function Training() {
 
   const courses = programsQuery.data ?? [];
 
-  const settings =
-    settingsQuery.data ?? {
-      student_journey: defaultStudentJourney,
-      cta_title: "Interested in a course?",
-      cta_text: "Send an enquiry and we will share the next available batch.",
-    };
+  const settings = settingsQuery.data;
+
+  const studentJourney =
+    Array.isArray(settings?.student_journey) &&
+    settings.student_journey.length > 0
+      ? settings.student_journey
+      : defaultStudentJourney;
+
+  const ctaTitle =
+    settings?.cta_title || "Interested in a course?";
+
+  const ctaText =
+    settings?.cta_text ||
+    "Send an enquiry and we will share the next available batch.";
 
   return (
     <>
@@ -45,6 +54,7 @@ function Training() {
       </PageHeader>
 
       <div className="container-page py-14">
+        {/* Training programs */}
         {programsQuery.isLoading ? (
           <div className="py-16 text-center text-sm text-muted-foreground">
             Loading courses...
@@ -113,37 +123,60 @@ function Training() {
           </div>
         )}
 
-        <h2 className="mt-16 text-2xl font-semibold">
-          Student journey
-        </h2>
+        {/* Student journey */}
+        <section>
+          <h2 className="mt-16 text-2xl font-semibold">
+            Student journey
+          </h2>
 
-        {settingsQuery.isLoading ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Loading...
-          </p>
-        ) : (
-          <ol className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {settings.student_journey.map((step, index) => (
-              <li
-                key={`${step}-${index}`}
-                className="border-t-2 border-gold pt-3"
-              >
-                <span className="font-serif text-2xl text-gold">
-                  {index + 1}
-                </span>
+          {settingsQuery.isLoading ? (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Loading student journey...
+            </p>
+          ) : (
+            <>
+              {settingsQuery.isError && (
+                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-sm text-amber-800">
+                    Unable to load the latest student journey settings.
+                    Showing default content instead.
+                  </p>
 
-                <p className="mt-1 font-medium text-primary">
-                  {step}
-                </p>
-              </li>
-            ))}
-          </ol>
-        )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() => settingsQuery.refetch()}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              )}
+
+              <ol className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                {studentJourney.map((step, index) => (
+                  <li
+                    key={`${step}-${index}`}
+                    className="border-t-2 border-gold pt-3"
+                  >
+                    <span className="font-serif text-2xl text-gold">
+                      {index + 1}
+                    </span>
+
+                    <p className="mt-1 font-medium text-primary">
+                      {step}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
       </div>
 
       <CtaBand
-        title={settings.cta_title}
-        text={settings.cta_text}
+        title={ctaTitle}
+        text={ctaText}
       />
     </>
   );
