@@ -1,15 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useSite } from "@/lib/site-data";
 
-const mainServices = [
-  { label: "Individual Tax", category: "taxation" },
-  { label: "Corporate Tax", category: "taxation" },
-  { label: "VAT Consultancy", category: "vat" },
-  { label: "Accounting", category: "accounting" },
-  { label: "Business Registration", category: "business-registration" },
-  { label: "Foreign Investment", category: "foreign-investment" },
-];
-
 export function SiteFooter() {
   const site = useSite();
   const year = new Date().getFullYear();
@@ -29,19 +20,26 @@ export function SiteFooter() {
         <div>
           <p className="eyebrow">Main Services</p>
           <ul className="mt-3 space-y-2 text-sm">
-            {mainServices.map((s) => <li key={s.label}><Link to="/services/$category" params={{ category: s.category }} className={linkCls}>{s.label}</Link></li>)}
-          </ul>
+  {(site.footerServices ?? []).map((service, index) => (
+    <li key={`${service.label}-${index}`}>
+      <a href={service.url} className={linkCls}>
+        {service.label}
+      </a>
+    </li>
+  ))}
+</ul>
         </div>
         <div>
           <p className="eyebrow">Resources</p>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/resources" className={linkCls}>Tax Guides</Link></li>
-            <li><Link to="/resources" className={linkCls}>VAT Guides</Link></li>
-            <li><Link to="/resources" className={linkCls}>Blog</Link></li>
-            <li><Link to="/faqs" className={linkCls}>FAQs</Link></li>
-            <li><Link to="/training" className={linkCls}>Training</Link></li>
-            <li><Link to="/company-registration" className={linkCls}>Company Registration Process</Link></li>
-          </ul>
+  {(site.footerResources ?? []).map((resource, index) => (
+    <li key={`${resource.label}-${index}`}>
+      <a href={resource.url} className={linkCls}>
+        {resource.label}
+      </a>
+    </li>
+  ))}
+</ul>
         </div>
         <div>
           <p className="eyebrow">Contact</p>

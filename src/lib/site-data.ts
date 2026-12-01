@@ -4,7 +4,33 @@ import { services as fallbackServices, site as fallbackSite, type Service } from
 
 export type SiteInfo = typeof fallbackSite & {
   logoUrl?: string | null;
+  footerDescription?: string | null;
+  footerServices?: FooterLink[];
+  footerResources?: FooterLink[];
 };
+
+export type FooterLink = {
+  label: string;
+  url: string;
+};
+
+const fallbackFooterServices: FooterLink[] = [
+  { label: "Individual Tax", url: "/services/taxation" },
+  { label: "Corporate Tax", url: "/services/taxation" },
+  { label: "VAT Consultancy", url: "/services/vat" },
+  { label: "Accounting", url: "/services/accounting" },
+  { label: "Business Registration", url: "/services/business-registration" },
+  { label: "Foreign Investment", url: "/services/foreign-investment" },
+];
+
+const fallbackFooterResources: FooterLink[] = [
+  { label: "Tax Guides", url: "/resources" },
+  { label: "VAT Guides", url: "/resources" },
+  { label: "Blog", url: "/resources" },
+  { label: "FAQs", url: "/faqs" },
+  { label: "Training", url: "/training" },
+  { label: "Company Registration Process", url: "/company-registration" },
+];
 
 /** Public business details and enabled services, edited by the owner in /admin. */
 export const siteDataQuery = queryOptions({
@@ -30,6 +56,9 @@ export const siteDataQuery = queryOptions({
           whatsappMessage: s.whatsapp_message || fallbackSite.whatsappMessage,
           officeAddress: s.office_address || null,
           businessHours: s.business_hours || null,
+          footerDescription: s.footer_description || null,
+          footerServices: Array.isArray(s.footer_services) ? s.footer_services : fallbackFooterServices,
+          footerResources: Array.isArray(s.footer_resources) ? s.footer_resources : fallbackFooterResources,
         }
       : fallbackSite;
     const services: Service[] = servicesRes.data
