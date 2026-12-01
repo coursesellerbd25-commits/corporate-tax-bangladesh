@@ -21,7 +21,8 @@ export function SiteFooter() {
         <div>
           <p className="font-serif text-xl text-primary-foreground">{site.businessName}</p>
           <p className="mt-3 text-sm leading-relaxed text-primary-foreground/70">
-            Tax, VAT, accounting and corporate compliance guidance for individuals, businesses and investors in Bangladesh.
+            {site.footerDescription ||
+    "Tax, VAT, accounting and corporate compliance guidance for individuals, businesses and investors in Bangladesh."}
           </p>
           <Link to="/consultation" className="mt-4 inline-block text-sm font-medium text-gold hover:underline">Book a consultation →</Link>
         </div>

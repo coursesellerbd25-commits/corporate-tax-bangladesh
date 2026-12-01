@@ -33,6 +33,7 @@ export const Route = createFileRoute("/admin/settings")({
 
 type SettingsForm = {
   business_name: string;
+  footer_description: string;
   tagline: string;
   logo_url: string;
   consultant_name: string;
@@ -47,6 +48,7 @@ type SettingsForm = {
 
 const initialForm: SettingsForm = {
   business_name: "",
+  footer_description: "",
   tagline: "",
   logo_url: "",
   consultant_name: "",
@@ -141,6 +143,7 @@ function AdminSettingsPage() {
 
     setForm({
       business_name: settingsQuery.data.business_name ?? "",
+      footer_description: settingsQuery.data.footer_description ?? "",
       tagline: settingsQuery.data.tagline ?? "",
       logo_url: settingsQuery.data.logo_url ?? "",
       consultant_name: settingsQuery.data.consultant_name ?? "",
@@ -236,6 +239,7 @@ function AdminSettingsPage() {
       const payload = {
         id: 1,
         business_name: form.business_name.trim() || null,
+        footer_description: form.footer_description.trim() || null,
         tagline: form.tagline.trim() || null,
         logo_url: form.logo_url.trim() || null,
         consultant_name: form.consultant_name.trim() || null,
@@ -273,6 +277,7 @@ function AdminSettingsPage() {
     if (settingsQuery.data) {
       setForm({
         business_name: settingsQuery.data.business_name ?? "",
+        footer_description: settingsQuery.data.footer_description ?? "",
         tagline: settingsQuery.data.tagline ?? "",
         logo_url: settingsQuery.data.logo_url ?? "",
         consultant_name: settingsQuery.data.consultant_name ?? "",
@@ -485,6 +490,36 @@ function AdminSettingsPage() {
 </div>
 
       </SettingsSection>
+
+      {/* Footer description */}
+<SettingsSection
+  icon={FileText}
+  title="Footer description"
+  description="Manage the short business description displayed below your business name in the website footer."
+>
+  <FormField
+    label="Footer description"
+    htmlFor="footer_description"
+    hint="Keep this concise and informative. This text appears in the website footer on every page."
+  >
+    <Textarea
+      id="footer_description"
+      value={form.footer_description}
+      onChange={(e) =>
+        updateField("footer_description", e.target.value)
+      }
+      placeholder="Describe your consultancy and the services you provide..."
+      maxLength={500}
+      className="min-h-[120px] resize-y rounded-lg border-slate-200 bg-white text-sm leading-relaxed shadow-none focus-visible:ring-[#B7792B]/30"
+    />
+
+    <div className="flex justify-end">
+      <span className="text-xs text-slate-400">
+        {form.footer_description.length} / 500 characters
+      </span>
+    </div>
+  </FormField>
+</SettingsSection>
 
       {/* Contact information */}
       <SettingsSection
