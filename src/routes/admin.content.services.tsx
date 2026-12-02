@@ -369,6 +369,9 @@ function ServicesPage() {
       qc.invalidateQueries({
         queryKey: ["service-categories"],
       }),
+      qc.invalidateQueries({
+        queryKey: ["services-page-settings"],
+      }),
     ]);
   };
 
