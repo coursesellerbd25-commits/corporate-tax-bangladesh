@@ -62,7 +62,7 @@ const contentSections = [
     title: "Services",
     description:
       "Create, edit, publish, hide, and organize your professional tax consultancy services.",
-    path: "/admin/content/services",
+    path: "/admin/services",
     icon: ClipboardList,
     category: "Business Content",
   },
