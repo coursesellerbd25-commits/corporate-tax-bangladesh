@@ -2,18 +2,10 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { CheckCircle2 } from "lucide-react";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-
 import { PageHeader, pageHead } from "@/components/site/PageHeader";
 import { InquiryForm } from "@/components/site/InquiryForm";
 
 import { COURSE_PREFIX } from "@/content/catalog";
-import { faqGroups } from "@/content/faqs";
 
 import { fetchPublicTrainingProgram } from "@/lib/training-data";
 
@@ -32,7 +24,8 @@ export const Route = createFileRoute("/training/$slug")({
     loaderData
       ? pageHead(
           `${loaderData.title} | Corporate Tax Bangladesh Training`,
-          loaderData.description || "Explore professional training courses at Corporate Tax Bangladesh.",
+          loaderData.description ||
+            "Explore professional training courses at Corporate Tax Bangladesh.",
           `/training/${loaderData.slug}`
         )
       : {
@@ -58,9 +51,6 @@ function Course() {
     (item): item is [string, string] =>
       typeof item[1] === "string" && item[1].trim().length > 0
   );
-
-  const faqs =
-    faqGroups.find((group) => group.category === "Training")?.items ?? [];
 
   return (
     <>
@@ -129,35 +119,20 @@ function Course() {
             </section>
           )}
 
-          {faqs.length > 0 && (
-            <section>
-              <h2 className="text-2xl font-semibold">
-                FAQs
-              </h2>
-
-              <Accordion
-                type="single"
-                collapsible
-                className="mt-4"
+          {/* FAQ page link */}
+          <div className="rounded-lg border bg-muted/30 p-5">
+            <p className="text-sm text-muted-foreground">
+              Have questions before enrolling?{" "}
+              <Link
+                to="/faqs"
+                className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
               >
-                {faqs.map((faq) => (
-                  <AccordionItem
-                    key={faq.q}
-                    value={faq.q}
-                  >
-                    <AccordionTrigger className="text-left">
-                      {faq.q}
-                    </AccordionTrigger>
+                Visit our FAQs.
+              </Link>
+            </p>
+          </div>
 
-                    <AccordionContent className="text-muted-foreground">
-                      {faq.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </section>
-          )}
-
+          {/* Enrolment enquiry form */}
           <section
             id="enrol"
             className="border bg-card p-6 md:p-8"
@@ -169,6 +144,7 @@ function Course() {
           </section>
         </div>
 
+        {/* Course details sidebar */}
         <aside className="self-start border bg-card p-6 lg:sticky lg:top-24">
           <h2 className="font-sans text-sm font-semibold uppercase tracking-wider text-primary">
             Course details
