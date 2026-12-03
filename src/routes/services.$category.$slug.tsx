@@ -1,6 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, FileText, Landmark } from "lucide-react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/components/site/PageHeader";
@@ -39,7 +38,7 @@ function ServicePage() {
   const related = c.services.filter((x) => x.slug !== slug).slice(0, 3);
   const sections = [
     { id: "what", label: "What is this service?" }, { id: "who", label: "Who needs it" }, { id: "why", label: "Why it matters" },
-    { id: "documents", label: "Documents" }, { id: "process", label: "Process" }, { id: "faqs", label: "FAQs" }, { id: "enquire", label: "Enquire" },
+    { id: "documents", label: "Documents" }, { id: "process", label: "Process" }, { id: "enquire", label: "Enquire" },
   ];
   return (
     <>
@@ -94,14 +93,17 @@ function ServicePage() {
             <ul className="mt-3 space-y-1 text-sm text-muted-foreground">{c.authority.map((a) => <li key={a}>{a}</li>)}</ul>
             <p className="mt-4 text-sm text-muted-foreground">Laws, rates and procedures may change. The applicable financial year and current legislation must be verified before acting.</p>
           </section>
-          <section id="faqs" className="scroll-mt-24">
-            <h2 className="text-2xl font-semibold">Frequently asked questions</h2>
-            <Accordion type="single" collapsible className="mt-4">
-              {[...c.faqs, { q: "How do I get started?", a: "Submit the enquiry form below. You will be contacted to discuss your requirements, scope and fees." }].map((f) => (
-                <AccordionItem key={f.q} value={f.q}><AccordionTrigger className="text-left">{f.q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{f.a}</AccordionContent></AccordionItem>
-              ))}
-            </Accordion>
-          </section>
+          <div className="rounded-lg border bg-muted/30 p-5">
+  <p className="text-sm text-muted-foreground">
+    Have questions about this service?{" "}
+    <Link
+      to="/faqs"
+      className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+    >
+      Visit our FAQs.
+    </Link>
+  </p>
+</div>
           {related.length > 0 && (
             <section><h2 className="text-2xl font-semibold">Related services</h2><div className="mt-5 grid gap-4 md:grid-cols-3">{related.map((r) => <ServiceCard key={r.slug} s={r} category={c} />)}</div></section>
           )}
