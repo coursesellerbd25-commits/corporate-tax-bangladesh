@@ -18,9 +18,14 @@ import {
   ArrowUpDown,
   FolderOpen,
   Layers3,
-  Settings2,
-  ExternalLink,
-  Save,
+  Receipt,
+  Percent,
+  Building2,
+  Calculator,
+  ShieldCheck,
+  Globe,
+  FileText,
+  Scale,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -116,7 +121,7 @@ const categorySeed: CategoryForm = {
   title: "",
   slug: "",
   letter: "A",
-  icon: "BriefcaseBusiness",
+  icon: "receipt",
   summary: "",
   note: "",
   authority: "",
@@ -142,6 +147,17 @@ const serviceSeed: ServiceForm = {
   display_order: "0",
   enabled: true,
 };
+
+const categoryIconOptions = [
+  { value: "receipt", label: "Receipt", Icon: Receipt },
+  { value: "percent", label: "Percent", Icon: Percent },
+  { value: "building", label: "Building", Icon: Building2 },
+  { value: "calculator", label: "Calculator", Icon: Calculator },
+  { value: "shield", label: "Shield", Icon: ShieldCheck },
+  { value: "globe", label: "Globe", Icon: Globe },
+  { value: "file", label: "File", Icon: FileText },
+  { value: "scale", label: "Scale", Icon: Scale },
+];
 
 const pageSettingsSeed: PageSettingsForm = {
   eyebrow: "",
@@ -412,7 +428,7 @@ function ServicesPage() {
       title: category.title,
       slug: category.slug,
       letter: category.letter ?? "A",
-      icon: category.icon ?? "BriefcaseBusiness",
+      icon: c.icon ?? "receipt",
       summary: category.summary ?? "",
       note: category.note ?? "",
       authority: toLines(category.authority),
@@ -567,7 +583,7 @@ function ServicesPage() {
         title,
         slug,
         letter: categoryForm.letter.trim().toUpperCase().slice(0, 1),
-        icon: categoryForm.icon.trim() || "BriefcaseBusiness",
+        icon: categoryForm.icon || "receipt",
         summary: categoryForm.summary.trim(),
         note: categoryForm.note.trim() || null,
         authority: toArray(categoryForm.authority),
@@ -1412,20 +1428,38 @@ function ServicesPage() {
               />
             </Field>
 
-            <Field label="Icon name">
-              <input
-                className={field}
-                value={categoryForm.icon}
-                onChange={(event) =>
-                  updateCategory("icon", event.target.value)
-                }
-                placeholder="receipt / percent / building"
-              />
-              <p className="mt-1 text-xs text-slate-400">
-                Use an icon name supported by your website's category icon
-                mapping.
-              </p>
-            </Field>
+            <Field label="Practice area icon">
+  <div className="flex items-center gap-3">
+    <select
+      className={field}
+      value={categoryForm.icon}
+      onChange={(e) => updateCategory("icon", e.target.value)}
+    >
+      {categoryIconOptions.map(({ value, label, Icon }) => (
+        <option key={value} value={value}>
+          {label}
+        </option>
+      ))}
+    </select>
+
+    {(() => {
+      const selectedIcon = categoryIconOptions.find(
+        (item) => item.value === categoryForm.icon
+      );
+      const Icon = selectedIcon?.Icon ?? BriefcaseBusiness;
+
+      return (
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-[#243653]/5 text-[#243653]">
+          <Icon size={21} />
+        </div>
+      );
+    })()}
+  </div>
+
+  <p className="mt-1 text-xs text-slate-400">
+    Select an icon to represent this practice area.
+  </p>
+</Field>
           </div>
 
           <Field label="Category summary">
