@@ -4,6 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  Settings2,
+  ExternalLink,
+  Save,
+} from "lucide-react";
+import {
   Plus,
   Search,
   Pencil,
