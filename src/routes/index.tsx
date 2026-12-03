@@ -558,7 +558,37 @@ const faqPreview = (publicFAQsQuery.data ?? []).slice(
         </div>
       </section>
 
-      {faqsSection.enabled && (
+      {/* RESOURCES AND FAQ */}
+      <section className="container-page grid gap-10 py-20 lg:grid-cols-3">
+        <div>
+          <SectionHeading
+            eyebrow="Resources"
+            title="Knowledge Center"
+          />
+
+          <p className="mt-4 text-sm text-muted-foreground">
+            Guides on income tax, VAT, company registration and compliance.
+          </p>
+
+          <div className="mt-6 flex items-start gap-3 border border-dashed bg-card p-5">
+            <BookOpen
+              className="h-5 w-5 shrink-0 text-gold"
+              aria-hidden
+            />
+
+            <p className="text-sm text-muted-foreground">
+              Reviewed articles will appear here once published.{" "}
+              <Link
+                to="/resources"
+                className="text-primary underline"
+              >
+                Browse categories
+              </Link>
+            </p>
+          </div>
+        </div>
+
+        {faqsSection.enabled && (
   <div className="lg:col-span-2">
     <SectionHeading
       eyebrow={faqsSection.eyebrow}
@@ -607,6 +637,7 @@ const faqPreview = (publicFAQsQuery.data ?? []).slice(
     </Link>
   </div>
 )}
+      </section>
 
       {/* FINAL CALL TO ACTION */}
       <CtaBand />
