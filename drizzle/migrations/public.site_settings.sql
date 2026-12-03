@@ -63,3 +63,47 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Refresh Supabase API schema cache
 NOTIFY pgrst, 'reload schema';
+
+-- Allow admins to insert website settings
+DROP POLICY IF EXISTS "Admins can insert website settings"
+ON public.site_settings;
+
+CREATE POLICY "Admins can insert website settings"
+ON public.site_settings
+FOR INSERT
+TO authenticated
+WITH CHECK (
+    public.has_role(auth.uid(), 'admin'::public.app_role)
+);
+
+-- Grant insert permission
+GRANT INSERT ON public.site_settings TO authenticated;
+
+-- Ensure the existing update policy is correct
+DROP POLICY IF EXISTS "Admins can update website settings"
+ON public.site_settings;
+
+CREATE POLICY "Admins can update website settings"
+ON public.site_settings
+FOR UPDATE
+TO authenticated
+USING (
+    public.has_role(auth.uid(), 'admin'::public.app_role)
+)
+WITH CHECK (
+    public.has_role(auth.uid(), 'admin'::public.app_role)
+);
+
+NOTIFY pgrst, 'reload schema';
+
+ALTER TABLE public.site_settings
+ADD COLUMN IF NOT EXISTS footer_description TEXT
+DEFAULT 'Tax, VAT, accounting and corporate compliance guidance for individuals, businesses and investors in Bangladesh.';
+
+ALTER TABLE public.site_settings
+ADD COLUMN IF NOT EXISTS footer_services JSONB
+DEFAULT '[]'::jsonb;
+
+ALTER TABLE public.site_settings
+ADD COLUMN IF NOT EXISTS footer_resources JSONB
+DEFAULT '[]'::jsonb;

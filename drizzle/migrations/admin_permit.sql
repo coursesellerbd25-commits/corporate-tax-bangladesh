@@ -3,5 +3,5 @@ SELECT
   id,
   'admin'::public.app_role
 FROM auth.users
-WHERE lower(email) = lower('sultanadev@gmail.com')
+WHERE lower(email) = lower('ADMIN_EMAIL_ID')
 ON CONFLICT (user_id, role) DO NOTHING;

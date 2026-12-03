@@ -17,6 +17,10 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { FloatingCta } from "@/components/site/FloatingCta";
 import { Toaster } from "@/components/ui/sonner";
 import { siteDataQuery } from "@/lib/site-data";
+import {
+  serviceCategoriesQuery,
+  catalogServicesQuery,
+} from "@/lib/catalog-data";
 
 function NotFoundComponent() {
   return (

@@ -25,3 +25,9 @@ ON public.resources
 FOR SELECT
 TO anon, authenticated
 USING (enabled = TRUE);
+
+ALTER TABLE public.resources
+ADD COLUMN IF NOT EXISTS content TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS slug TEXT,
+ADD COLUMN IF NOT EXISTS last_verified_at DATE,
+ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
