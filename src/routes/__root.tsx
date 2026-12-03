@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon-tax.ico", type: "image/x-icon" },
+      { rel: "icon", href: faviconUrl || "/favicon-tax.ico", type: faviconUrl ? "image/png" : "image/x-icon", },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -103,7 +103,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(siteDataQuery),
+  loader: async ({ context }) => {
+  await Promise.all([
+    context.queryClient.ensureQueryData(siteDataQuery),
+    context.queryClient.ensureQueryData(serviceCategoriesQuery),
+    context.queryClient.ensureQueryData(catalogServicesQuery),
+  ]);
+},
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
