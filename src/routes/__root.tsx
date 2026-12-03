@@ -79,58 +79,62 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: ({ loaderData }) => {
-  const faviconUrl = loaderData?.site?.faviconUrl;
-
-  return {
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Corporate Tax Bangladesh" },
-      {
-        name: "description",
-        content:
-          "Practical guidance on income tax, VAT, and tax compliance for individuals and businesses in Bangladesh.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      {
-        rel: "icon",
-        href: faviconUrl || "/favicon-tax.ico",
-        type: faviconUrl ? "image/png" : "image/x-icon",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap",
-      },
-    ],
-  };
-},
+  // 1. Load the site data first
   loader: async ({ context }) => {
-  const [siteData] = await Promise.all([
-    context.queryClient.ensureQueryData(siteDataQuery),
-    context.queryClient.ensureQueryData(serviceCategoriesQuery),
-    context.queryClient.ensureQueryData(catalogServicesQuery),
-  ]);
+    const [siteData] = await Promise.all([
+      context.queryClient.ensureQueryData(siteDataQuery),
+      context.queryClient.ensureQueryData(serviceCategoriesQuery),
+      context.queryClient.ensureQueryData(catalogServicesQuery),
+    ]);
 
-  return siteData;
-},
+    return siteData;
+  },
+
+  // 2. Use the loaded site data for the favicon
+  head: ({ loaderData }) => {
+    const faviconUrl = loaderData?.site?.faviconUrl;
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "Corporate Tax Bangladesh" },
+        {
+          name: "description",
+          content:
+            "Practical guidance on income tax, VAT, and tax compliance for individuals and businesses in Bangladesh.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        {
+          rel: "icon",
+          href: faviconUrl || "/favicon-tax.ico",
+          type: faviconUrl ? "image/png" : "image/x-icon",
+        },
+        {
+          rel: "preconnect",
+          href: "https://fonts.googleapis.com",
+        },
+        {
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+        },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap",
+        },
+      ],
+    };
+  },
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
