@@ -9,18 +9,18 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { FloatingCta } from "@/components/site/FloatingCta";
 import { Toaster } from "@/components/ui/sonner";
-import { siteDataQuery } from "@/lib/site-data";
 import {
   serviceCategoriesQuery,
   catalogServicesQuery,
 } from "@/lib/catalog-data";
+import { siteDataQuery, useSite } from "@/lib/site-data";
 
 function NotFoundComponent() {
   return (
@@ -155,6 +155,31 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function DynamicFavicon() {
+  const site = useSite();
+
+  useEffect(() => {
+    const faviconUrl = site.faviconUrl;
+
+    if (!faviconUrl) return;
+
+    let favicon = document.querySelector<HTMLLinkElement>(
+      'link[rel="icon"]'
+    );
+
+    if (!favicon) {
+      favicon = document.createElement("link");
+      favicon.rel = "icon";
+      document.head.appendChild(favicon);
+    }
+
+    favicon.href = faviconUrl;
+    favicon.type = "image/png";
+  }, [site.faviconUrl]);
+
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { pathname } = useLocation();
@@ -162,6 +187,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <DynamicFavicon />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-background focus:px-3 focus:py-2">Skip to content</a>
       {!isAdmin && <SiteHeader />}
