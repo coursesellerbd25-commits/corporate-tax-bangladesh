@@ -103,6 +103,15 @@ type TestimonialsContent = {
   items: Testimonial[];
 };
 
+type HomepageListingSection = {
+  enabled: boolean;
+  eyebrow: string;
+  title: string;
+  description: string;
+  link_text: string;
+  item_limit: number;
+};
+
 type HomepageContent = {
   hero: HeroContent;
   statistics: Statistic[];
@@ -110,6 +119,10 @@ type HomepageContent = {
   registration: RegistrationContent;
   how_it_works: HowItWorksContent;
   testimonials: TestimonialsContent;
+
+  services_section: HomepageListingSection;
+  business_solutions_section: HomepageListingSection;
+  faqs_section: HomepageListingSection;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -261,6 +274,32 @@ const defaultContent: HomepageContent = {
         service: "",
       },
     ],
+  },
+    services_section: {
+    enabled: true,
+    eyebrow: "Our services",
+    title: "Professional services across our practice areas",
+    description: "",
+    link_text: "View all services",
+    item_limit: 8,
+  },
+
+  business_solutions_section: {
+    enabled: true,
+    eyebrow: "Business solutions",
+    title: "Solutions for every stage of business",
+    description: "",
+    link_text: "Explore solutions",
+    item_limit: 4,
+  },
+
+  faqs_section: {
+    enabled: true,
+    eyebrow: "FAQs",
+    title: "Common questions",
+    description: "",
+    link_text: "See all FAQs",
+    item_limit: 3,
   },
 };
 
@@ -433,6 +472,21 @@ function normalizeContent(raw: Record<string, any>): HomepageContent {
         ...(raw.testimonials?.items?.[index] ?? {}),
       })),
     },
+
+        services_section: {
+      ...defaults.services_section,
+      ...(raw.services_section ?? {}),
+    },
+
+    business_solutions_section: {
+      ...defaults.business_solutions_section,
+      ...(raw.business_solutions_section ?? {}),
+    },
+
+    faqs_section: {
+      ...defaults.faqs_section,
+      ...(raw.faqs_section ?? {}),
+    },
   };
 }
 
@@ -548,6 +602,25 @@ function HomeContentPage() {
     }));
     clearMessages();
   }
+
+  function updateListingSection(
+  section: 
+    | "services_section"
+    | "business_solutions_section"
+    | "faqs_section",
+  field: keyof HomepageListingSection,
+  value: string | number | boolean
+) {
+  setForm((previous) => ({
+    ...previous,
+    [section]: {
+      ...previous[section],
+      [field]: value,
+    },
+  }));
+
+  clearMessages();
+}
 
   function updateStatistic(
     index: number,
@@ -1473,6 +1546,124 @@ function HomeContentPage() {
               </div>
             ))}
           </div>
+        </EditorSection>
+
+
+        {/* 07. HOMEPAGE LISTING SECTIONS */}
+
+        <EditorSection
+          icon={FileText}
+          number="07"
+          title="Homepage Listing Sections"
+          description="Control the visibility, headings, descriptions, links and number of items displayed in the Services, Business Solutions and FAQs homepage sections."
+        >
+          {(
+            [
+              {
+                key: "services_section",
+                title: "Services Section",
+              },
+              {
+                key: "business_solutions_section",
+                title: "Business Solutions Section",
+              },
+              {
+                key: "faqs_section",
+                title: "FAQs Section",
+              },
+            ] as const
+          ).map(({ key, title }) => {
+            const section = form[key];
+
+            return (
+              <div
+                key={key}
+                className="space-y-4 rounded-xl border border-slate-200 p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="font-bold text-[#243653]">
+                    {title}
+                  </h3>
+
+                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
+                    <input
+                      type="checkbox"
+                      checked={section.enabled}
+                      onChange={(event) =>
+                        updateListingSection(
+                          key,
+                          "enabled",
+                          event.target.checked
+                        )
+                      }
+                      className="h-4 w-4 accent-[#243653]"
+                    />
+                    Show on homepage
+                  </label>
+                </div>
+
+                <Field label="Eyebrow text">
+                  <TextInput
+                    value={section.eyebrow}
+                    onChange={(value) =>
+                      updateListingSection(key, "eyebrow", value)
+                    }
+                  />
+                </Field>
+
+                <Field label="Section heading">
+                  <TextInput
+                    value={section.title}
+                    onChange={(value) =>
+                      updateListingSection(key, "title", value)
+                    }
+                  />
+                </Field>
+
+                <Field label="Section description">
+                  <TextArea
+                    value={section.description}
+                    onChange={(value) =>
+                      updateListingSection(key, "description", value)
+                    }
+                    rows={3}
+                    placeholder="Optional section description"
+                  />
+                </Field>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Link text">
+                    <TextInput
+                      value={section.link_text}
+                      onChange={(value) =>
+                        updateListingSection(key, "link_text", value)
+                      }
+                    />
+                  </Field>
+
+                  <Field label="Number of items to display">
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      className={inputClass}
+                      value={section.item_limit}
+                      onChange={(event) =>
+                        updateListingSection(
+                          key,
+                          "item_limit",
+                          Math.min(
+                            20,
+                            Math.max(1, Number(event.target.value) || 1)
+                          )
+                        )
+                      }
+                    />
+                  </Field>
+                </div>
+              </div>
+            );
+          })}
         </EditorSection>
 
         {/* SAVE CONTROLS */}
