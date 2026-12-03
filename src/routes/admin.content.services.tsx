@@ -5,10 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Settings2,
-  ExternalLink,
-  Save,
-} from "lucide-react";
-import {
   Plus,
   Search,
   Pencil,
@@ -32,7 +28,6 @@ import {
   FileText,
   Scale,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/content/services")({
   component: ServicesPage,
@@ -433,7 +428,7 @@ function ServicesPage() {
       title: category.title,
       slug: category.slug,
       letter: category.letter ?? "A",
-      icon: c.icon ?? "receipt",
+      icon: category.icon ?? "receipt",
       summary: category.summary ?? "",
       note: category.note ?? "",
       authority: toLines(category.authority),
