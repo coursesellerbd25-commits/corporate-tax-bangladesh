@@ -43,6 +43,7 @@ type FooterLink = {
 
 type SettingsForm = {
   business_name: string;
+  favicon_url: string;
   footer_description: string;
   footer_services: FooterLink[];
   footer_resources: FooterLink[];
@@ -61,6 +62,7 @@ type SettingsForm = {
 const initialForm: SettingsForm = {
   business_name: "",
   footer_description: "",
+  favicon_url: "",
   footer_services: [
   { label: "Individual Tax", url: "/services/taxation" },
   { label: "Corporate Tax", url: "/services/taxation" },
@@ -309,6 +311,7 @@ function AdminSettingsPage() {
   const [form, setForm] = useState<SettingsForm>(initialForm);
   const [hasChanges, setHasChanges] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
+  const [faviconUploading, setFaviconUploading] = useState(false);
 
   const settingsQuery = useQuery({
     queryKey: ["admin-settings"],
@@ -329,6 +332,7 @@ function AdminSettingsPage() {
 
     setForm({
       business_name: settingsQuery.data.business_name ?? "",
+      favicon_url: settingsQuery.data.favicon_url ?? "",
       footer_description: settingsQuery.data.footer_description ?? "",
       footer_services: Array.isArray(settingsQuery.data.footer_services)
   ? settingsQuery.data.footer_services
@@ -434,6 +438,65 @@ const updateFooterResources = (links: FooterLink[]) => {
   }
 };
 
+const handleFaviconUpload = async (
+  event: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (file.type !== "image/png") {
+    toast.error("Please select a PNG image.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 1024 * 1024) {
+    toast.error("Favicon file size must be 1 MB or less.");
+    event.target.value = "";
+    return;
+  }
+
+  setFaviconUploading(true);
+
+  try {
+    const filePath = `favicon/${Date.now()}-${file.name.replace(
+      /[^a-zA-Z0-9.-]/g,
+      "-"
+    )}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("homepage-assets")
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage
+      .from("homepage-assets")
+      .getPublicUrl(filePath);
+
+    setForm((current) => ({
+      ...current,
+      favicon_url: data.publicUrl,
+    }));
+
+    setHasChanges(true);
+    toast.success("Favicon uploaded. Click Save Changes to publish it.");
+  } catch (error) {
+    toast.error(
+      error instanceof Error
+        ? error.message
+        : "Unable to upload favicon."
+    );
+  } finally {
+    setFaviconUploading(false);
+    event.target.value = "";
+  }
+};
+
   const saveMutation = useMutation({
     mutationFn: async () => {
       const email = form.contact_email.trim();
@@ -492,6 +555,7 @@ const footerResources = validateFooterLinks(
       const payload = {
         id: 1,
         business_name: form.business_name.trim() || null,
+        favicon_url: form.favicon_url.trim() || null,
         footer_description: form.footer_description.trim() || null,
         footer_services: footerServices,
         footer_resources: footerResources,
@@ -532,6 +596,7 @@ const footerResources = validateFooterLinks(
     if (settingsQuery.data) {
       setForm({
         business_name: settingsQuery.data.business_name ?? "",
+        favicon_url: settingsQuery.data.favicon_url ?? "",
         footer_description: settingsQuery.data.footer_description ?? "",
         footer_services: Array.isArray(settingsQuery.data.footer_services)
   ? settingsQuery.data.footer_services
@@ -751,6 +816,53 @@ footer_resources: Array.isArray(settingsQuery.data.footer_resources)
   )}
 </div>
 
+<div className="space-y-4 border-t border-slate-100 pt-6">
+  <div>
+    <h3 className="font-semibold text-[#243653]">
+      Browser Tab Icon (Favicon)
+    </h3>
+
+    <p className="mt-1 text-xs leading-5 text-slate-500">
+      Upload a square PNG image for the icon displayed in browser tabs.
+      Recommended size: 32×32, 48×48, or 64×64 pixels. Maximum 1 MB.
+    </p>
+  </div>
+
+  {form.favicon_url && (
+    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <img
+        src={form.favicon_url}
+        alt="Browser favicon preview"
+        className="h-10 w-10 rounded object-contain"
+      />
+
+      <span className="text-sm text-slate-600">
+        Current favicon preview
+      </span>
+    </div>
+  )}
+
+  <FormField
+    label="Upload favicon PNG"
+    htmlFor="favicon_upload"
+  >
+    <Input
+      id="favicon_upload"
+      type="file"
+      accept="image/png"
+      onChange={handleFaviconUpload}
+      disabled={faviconUploading || saveMutation.isPending}
+      className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-[#243653] file:px-3 file:py-2 file:text-sm file:font-medium file:text-white"
+    />
+  </FormField>
+
+  {faviconUploading && (
+    <div className="flex items-center gap-2 text-sm text-slate-500">
+      <Loader2 size={16} className="animate-spin" />
+      Uploading favicon...
+    </div>
+  )}
+</div>
       </SettingsSection>
 
       {/* Footer description */}
