@@ -66,6 +66,16 @@ export type TestimonialsContent = {
   items: Testimonial[];
 };
 
+
+export type HomepageListingSection = {
+  enabled: boolean;
+  eyebrow: string;
+  title: string;
+  description: string;
+  link_text: string;
+  item_limit: number;
+};
+
 export type HomepageContent = {
   hero: HeroContent;
   statistics: Statistic[];
@@ -73,6 +83,10 @@ export type HomepageContent = {
   registration: RegistrationContent;
   how_it_works: HowItWorksContent;
   testimonials: TestimonialsContent;
+
+  services_section: HomepageListingSection;
+  business_solutions_section: HomepageListingSection;
+  faqs_section: HomepageListingSection;
 };
 
 export const defaultHomepageContent: HomepageContent = {
@@ -190,6 +204,33 @@ export const defaultHomepageContent: HomepageContent = {
       { quote: "", client_name: "", service: "" },
     ],
   },
+
+  services_section: {
+    enabled: true,
+    eyebrow: "Our services",
+    title: "Professional services across our practice areas",
+    description: "",
+    link_text: "View all services",
+    item_limit: 8,
+  },
+
+  business_solutions_section: {
+    enabled: true,
+    eyebrow: "Business solutions",
+    title: "Solutions for every stage of business",
+    description: "",
+    link_text: "Explore solution",
+    item_limit: 4,
+  },
+
+  faqs_section: {
+    enabled: true,
+    eyebrow: "FAQs",
+    title: "Common questions",
+    description: "",
+    link_text: "See all FAQs",
+    item_limit: 3,
+  },
 };
 
 function isObject(value: unknown): value is Record<string, any> {
@@ -290,5 +331,21 @@ export function normalizeHomepageContent(raw: unknown): HomepageContent {
         };
       }),
     },
+    services_section: {
+  ...defaults.services_section,
+  ...(isObject(data.services_section) ? data.services_section : {}),
+},
+
+business_solutions_section: {
+  ...defaults.business_solutions_section,
+  ...(isObject(data.business_solutions_section)
+    ? data.business_solutions_section
+    : {}),
+},
+
+faqs_section: {
+  ...defaults.faqs_section,
+  ...(isObject(data.faqs_section) ? data.faqs_section : {}),
+},
   };
 }
