@@ -23,7 +23,6 @@ import {
   CtaBand,
   SectionHeading,
 } from "@/components/site/Sections";
-import { faqGroups } from "@/content/faqs";
 import { useSite } from "@/lib/site-data";
 import { useCatalog } from "@/lib/catalog-data";
 import heroImg from "@/assets/hero-desk.jpg";
@@ -106,15 +105,36 @@ function Home() {
     },
   });
 
+  // Published FAQs managed through the admin dashboard.
+const publicFAQsQuery = useQuery({
+  queryKey: ["public-faqs"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("faqs")
+      .select("id, question, answer, category, display_order")
+      .eq("enabled", true)
+      .order("display_order", { ascending: true });
+
+    if (error) throw error;
+
+    return data ?? [];
+  },
+});
+
   const content = homepageQuery.data ?? defaultHomepageContent;
   const about = content.about;
   const registration = content.registration;
   const howItWorks = content.how_it_works;
   const testimonials = content.testimonials;
 
-  const faqPreview = faqGroups.flatMap((group) =>
-    group.items.slice(0, 1),
-  );
+  const servicesSection = content.services_section;
+const businessSection = content.business_solutions_section;
+const faqsSection = content.faqs_section;
+
+const faqPreview = (publicFAQsQuery.data ?? []).slice(
+  0,
+  Math.max(0, faqsSection.item_limit),
+);
 
   const highlights = defaultHighlights;
 
@@ -309,92 +329,112 @@ function Home() {
       </section>
 
       {/* SERVICES */}
-      <section className="border-y bg-surface py-20">
-        <div className="container-page">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading
-              eyebrow="Our services"
-              title="Professional services across our practice areas"
-            />
-
-            <Link
-              to="/services"
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              View all services →
-            </Link>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {catalog.map((service) => (
-              <CategoryCard key={service.slug} c={service} />
-            ))}
-          </div>
-
-          {catalog.length === 0 && (
-            <p className="mt-8 text-center text-sm text-muted-foreground">
-              Services will appear here once published.
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* BUSINESS SOLUTIONS */}
-      <section className="container-page py-20">
+{servicesSection.enabled && (
+  <section className="border-y bg-surface py-20">
+    <div className="container-page">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
-          eyebrow="Business solutions"
-          title="Solutions for every stage of business"
+          eyebrow={servicesSection.eyebrow}
+          title={servicesSection.title}
         />
 
-        {businessSolutionsQuery.isLoading ? (
-          <p className="mt-10 text-sm text-muted-foreground">
-            Loading business solutions...
-          </p>
-        ) : businessSolutionsQuery.isError ? (
-          <p className="mt-10 text-sm text-muted-foreground">
-            Business solutions are temporarily unavailable.
-          </p>
-        ) : businessSolutionsQuery.data?.length ? (
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {businessSolutionsQuery.data.map((solution) => (
-              <article
-                key={solution.id}
-                className="flex flex-col border-t-4 border-gold bg-card p-6 shadow-sm"
-              >
-                <h3 className="text-lg font-semibold">
-                  {solution.title}
-                </h3>
+        <Link
+          to="/services"
+          className="text-sm font-medium text-primary hover:underline"
+        >
+          {servicesSection.link_text} →
+        </Link>
+      </div>
 
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {solution.short_description}
-                </p>
+      {servicesSection.description && (
+        <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
+          {servicesSection.description}
+        </p>
+      )}
 
-                {solution.help_with?.length ? (
-                  <ul className="mt-4 flex-1 space-y-1.5 text-sm text-muted-foreground">
-                    {solution.help_with.slice(0, 4).map((item) => (
-                      <li key={item}>· {item}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="flex-1" />
-                )}
-
-                <Link
-                  to="/business-solutions"
-                  hash={solution.slug}
-                  className="mt-5 text-sm font-medium text-primary hover:underline"
-                >
-                  Explore solution →
-                </Link>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-10 text-sm text-muted-foreground">
-            Business solutions will appear here once published.
-          </p>
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {catalog.slice(0, Math.max(0, servicesSection.item_limit)).map(
+          (service) => (
+            <CategoryCard key={service.slug} c={service} />
+          ),
         )}
-      </section>
+      </div>
+
+      {catalog.length === 0 && (
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          Services will appear here once published.
+        </p>
+      )}
+    </div>
+  </section>
+)}
+
+      {/* BUSINESS SOLUTIONS */}
+{businessSection.enabled && (
+  <section className="container-page py-20">
+    <SectionHeading
+      eyebrow={businessSection.eyebrow}
+      title={businessSection.title}
+    />
+
+    {businessSection.description && (
+      <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
+        {businessSection.description}
+      </p>
+    )}
+
+    {businessSolutionsQuery.isLoading ? (
+      <p className="mt-10 text-sm text-muted-foreground">
+        Loading business solutions...
+      </p>
+    ) : businessSolutionsQuery.isError ? (
+      <p className="mt-10 text-sm text-muted-foreground">
+        Business solutions are temporarily unavailable.
+      </p>
+    ) : businessSolutionsQuery.data?.length ? (
+      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {businessSolutionsQuery.data
+          .slice(0, Math.max(0, businessSection.item_limit))
+          .map((solution) => (
+            <article
+              key={solution.id}
+              className="flex flex-col border-t-4 border-gold bg-card p-6 shadow-sm"
+            >
+              <h3 className="text-lg font-semibold">
+                {solution.title}
+              </h3>
+
+              <p className="mt-3 text-sm text-muted-foreground">
+                {solution.short_description}
+              </p>
+
+              {solution.help_with?.length ? (
+                <ul className="mt-4 flex-1 space-y-1.5 text-sm text-muted-foreground">
+                  {solution.help_with.slice(0, 4).map((item) => (
+                    <li key={item}>· {item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="flex-1" />
+              )}
+
+              <Link
+                to="/business-solutions"
+                hash={solution.slug}
+                className="mt-5 text-sm font-medium text-primary hover:underline"
+              >
+                {businessSection.link_text} →
+              </Link>
+            </article>
+          ))}
+      </div>
+    ) : (
+      <p className="mt-10 text-sm text-muted-foreground">
+        Business solutions will appear here once published.
+      </p>
+    )}
+  </section>
+)}
 
       {/* COMPANY REGISTRATION */}
       <section className="border-y bg-surface py-20">
@@ -518,64 +558,55 @@ function Home() {
         </div>
       </section>
 
-      {/* RESOURCES AND FAQ */}
-      <section className="container-page grid gap-10 py-20 lg:grid-cols-3">
-        <div>
-          <SectionHeading
-            eyebrow="Resources"
-            title="Knowledge Center"
-          />
+      {faqsSection.enabled && (
+  <div className="lg:col-span-2">
+    <SectionHeading
+      eyebrow={faqsSection.eyebrow}
+      title={faqsSection.title}
+    />
 
-          <p className="mt-4 text-sm text-muted-foreground">
-            Guides on income tax, VAT, company registration and compliance.
-          </p>
+    {faqsSection.description && (
+      <p className="mt-4 text-sm text-muted-foreground">
+        {faqsSection.description}
+      </p>
+    )}
 
-          <div className="mt-6 flex items-start gap-3 border border-dashed bg-card p-5">
-            <BookOpen
-              className="h-5 w-5 shrink-0 text-gold"
-              aria-hidden
-            />
+    {publicFAQsQuery.isLoading ? (
+      <p className="mt-4 text-sm text-muted-foreground">
+        Loading FAQs...
+      </p>
+    ) : publicFAQsQuery.isError ? (
+      <p className="mt-4 text-sm text-muted-foreground">
+        FAQs are temporarily unavailable.
+      </p>
+    ) : faqPreview.length > 0 ? (
+      <Accordion type="single" collapsible className="mt-4">
+        {faqPreview.map((faq) => (
+          <AccordionItem key={faq.id} value={faq.id}>
+            <AccordionTrigger className="text-left text-base">
+              {faq.question}
+            </AccordionTrigger>
 
-            <p className="text-sm text-muted-foreground">
-              Reviewed articles will appear here once published.{" "}
-              <Link
-                to="/resources"
-                className="text-primary underline"
-              >
-                Browse categories
-              </Link>
-            </p>
-          </div>
-        </div>
+            <AccordionContent className="whitespace-pre-line text-muted-foreground">
+              {faq.answer}
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    ) : (
+      <p className="mt-4 text-sm text-muted-foreground">
+        FAQs will appear here once published.
+      </p>
+    )}
 
-        <div className="lg:col-span-2">
-          <SectionHeading
-            eyebrow="FAQs"
-            title="Common questions"
-          />
-
-          <Accordion type="single" collapsible className="mt-4">
-            {faqPreview.map((faq) => (
-              <AccordionItem key={faq.q} value={faq.q}>
-                <AccordionTrigger className="text-left text-base">
-                  {faq.q}
-                </AccordionTrigger>
-
-                <AccordionContent className="text-muted-foreground">
-                  {faq.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-
-          <Link
-            to="/faqs"
-            className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
-          >
-            See all FAQs →
-          </Link>
-        </div>
-      </section>
+    <Link
+      to="/faqs"
+      className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
+    >
+      {faqsSection.link_text} →
+    </Link>
+  </div>
+)}
 
       {/* FINAL CALL TO ACTION */}
       <CtaBand />
