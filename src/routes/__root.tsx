@@ -123,11 +123,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   };
 },
   loader: async ({ context }) => {
-  await Promise.all([
+  const [siteData] = await Promise.all([
     context.queryClient.ensureQueryData(siteDataQuery),
     context.queryClient.ensureQueryData(serviceCategoriesQuery),
     context.queryClient.ensureQueryData(catalogServicesQuery),
   ]);
+
+  return siteData;
 },
   shellComponent: RootShell,
   component: RootComponent,
