@@ -4,6 +4,7 @@ import { services as fallbackServices, site as fallbackSite, type Service } from
 
 export type SiteInfo = typeof fallbackSite & {
   logoUrl?: string | null;
+  faviconUrl?: string | null;
   footerDescription?: string | null;
   footerServices?: FooterLink[];
   footerResources?: FooterLink[];
@@ -42,12 +43,15 @@ export const siteDataQuery = queryOptions({
       supabase.from("services").select("*").eq("enabled", true).order("display_order"),
     ]);
     const s = settingsRes.data;
+    console.log("[SITE SETTINGS]", s);
+console.log("[DATABASE FAVICON]", s?.favicon_url);
     const site: SiteInfo = s
       ? {
           ...fallbackSite,
           businessName: s.business_name || fallbackSite.businessName,
           tagline: s.tagline || fallbackSite.tagline,
           logoUrl: s.logo_url || null,
+          faviconUrl: s.favicon_url || null,
           consultantName: s.consultant_name || null,
           biography: s.biography || null,
           contactEmail: s.contact_email || null,
