@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useSite } from "@/lib/site-data";
 import {
   Bell,
   ChevronLeft,
@@ -25,7 +26,6 @@ import {
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import taxLogo from "@/assets/favicon-tax_processed.png";
 
 const navigation = [
   {
@@ -73,6 +73,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
+  const site = useSite();
   const { session, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -254,7 +255,7 @@ function AdminLayout() {
             className="flex min-w-0 items-center gap-3"
           >
             <img
-              src={taxLogo}
+              src={site.logoUrl || "/favicon-tax_processed.png"}
               alt="Corporate Tax Bangladesh"
               className="h-10 w-10 object-contain"
             />
