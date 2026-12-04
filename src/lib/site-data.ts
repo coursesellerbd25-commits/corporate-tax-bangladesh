@@ -43,8 +43,6 @@ export const siteDataQuery = queryOptions({
       supabase.from("services").select("*").eq("enabled", true).order("display_order"),
     ]);
     const s = settingsRes.data;
-    console.log("[SITE SETTINGS]", s);
-console.log("[DATABASE FAVICON]", s?.favicon_url);
     const site: SiteInfo = s
       ? {
           ...fallbackSite,
