@@ -64,9 +64,14 @@ export function SiteHeader() {
       <nav
   id="mobile-nav"
   aria-label="Mobile"
-  className="max-h-[calc(100dvh-7.5rem)] overflow-y-auto border-t bg-background xl:hidden"
+  aria-hidden={!open}
+  className={`xl:hidden border-t bg-background transition-all duration-300 ${
+    open
+      ? "visible max-h-[calc(100dvh-7.5rem)] opacity-100"
+      : "invisible max-h-0 overflow-hidden border-t-0 opacity-0"
+  }`}
 >
-  <div className="container-page flex flex-col py-3">
+  <div className="container-page flex flex-col overflow-y-auto py-3 max-h-[calc(100dvh-7.5rem)]">
     {navItems.map((n) => (
       <Link
         key={n.to}
