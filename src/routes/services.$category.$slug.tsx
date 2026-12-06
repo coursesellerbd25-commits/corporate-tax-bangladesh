@@ -6,15 +6,69 @@ import { pageHead } from "@/components/site/PageHeader";
 import { AvailabilityBadge, ServiceCard } from "@/components/site/Sections";
 import { InquiryForm } from "@/components/site/InquiryForm";
 import { findCategory } from "@/content/catalog";
-import { useCatalog, useServiceDetail } from "@/lib/catalog-data";
+import {
+  useCatalog,
+  useServiceDetail,
+  serviceCategoriesQuery,
+  catalogServicesQuery,
+} from "@/lib/catalog-data";
 
 export const Route = createFileRoute("/services/$category/$slug")({
-  loader: ({ params }) => {
-    const c = findCategory(params.category);
-    const s = c?.services.find((x) => x.slug === params.slug);
-    if (!c || !s) throw notFound();
-    return { category: c.slug, slug: s.slug, title: s.title, short: s.short, categoryTitle: c.title };
-  },
+  
+loader: async ({ params, context }) => {
+  const [categoryRows, serviceRows] = await Promise.all([
+    context.queryClient.ensureQueryData(serviceCategoriesQuery),
+    context.queryClient.ensureQueryData(catalogServicesQuery),
+  ]);
+
+  // Use the live Supabase catalogue when both queries succeed.
+  if (categoryRows !== null && serviceRows !== null) {
+    const category = categoryRows.find(
+      (item) => item.slug === params.category,
+    );
+
+    if (!category) {
+      throw notFound();
+    }
+
+    const service = serviceRows.find(
+      (item) =>
+        item.slug === params.slug &&
+        item.category_slug === params.category,
+    );
+
+    if (!service) {
+      throw notFound();
+    }
+
+    return {
+      category: category.slug,
+      slug: service.slug,
+      title: service.title,
+      short: service.short_description,
+      categoryTitle: category.title,
+    };
+  }
+
+  // Fallback to the original static catalogue if Supabase fails.
+  const fallbackCategory = findCategory(params.category);
+
+  const fallbackService = fallbackCategory?.services.find(
+    (item) => item.slug === params.slug,
+  );
+
+  if (!fallbackCategory || !fallbackService) {
+    throw notFound();
+  }
+
+  return {
+    category: fallbackCategory.slug,
+    slug: fallbackService.slug,
+    title: fallbackService.title,
+    short: fallbackService.short,
+    categoryTitle: fallbackCategory.title,
+  };
+},
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Service not found" }, { name: "robots", content: "noindex" }] };
     const h = pageHead(`${loaderData.title} in Bangladesh | Corporate Tax Bangladesh`, `${loaderData.short} Request a consultation with Corporate Tax Bangladesh.`, `/services/${loaderData.category}/${loaderData.slug}`);
@@ -29,8 +83,29 @@ function List({ items, icon: Icon = CheckCircle2 }: { items: string[]; icon?: ty
 
 function ServicePage() {
   const { category, slug } = Route.useLoaderData();
-  const c = useCatalog().find((x) => x.slug === category)!;
-  const s = c.services.find((x) => x.slug === slug);
+
+const catalog = useCatalog();
+const c = catalog.find((x) => x.slug === category);
+
+const s = c?.services.find((x) => x.slug === slug);
+
+const db = useServiceDetail(slug);
+
+if (!c || !s) {
+  return (
+    <div className="container-page py-20">
+      <h1 className="text-2xl font-semibold">
+        This service is not currently offered.
+      </h1>
+      <Link
+        to="/services"
+        className="mt-4 inline-block text-primary underline"
+      >
+        View all services
+      </Link>
+    </div>
+  );
+}
   const db = useServiceDetail(slug);
   if (!s) return <div className="container-page py-20"><h1 className="text-2xl font-semibold">This service is not currently offered.</h1><Link to="/services" className="mt-4 inline-block text-primary underline">View all services</Link></div>;
   const who = db?.whoNeeds.length ? db.whoNeeds : c.whoNeeds;
