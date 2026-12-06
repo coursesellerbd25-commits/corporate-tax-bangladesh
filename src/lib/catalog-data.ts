@@ -164,7 +164,7 @@ function mapDatabaseService(
   row: ServiceRow,
   category: Category,
 ): Category["services"][number] {
-  const existingService = category.services.find(
+  const existingService = category.services?.find(
     (service) => service.slug === row.slug,
   );
 
@@ -242,6 +242,8 @@ export function useCatalog(): Category[] {
       why: row.why ?? "",
       benefits: row.benefits ?? [],
       process: row.process ?? [],
+      services: fallback?.services ?? [],
+      faqs: fallback?.faqs ?? [],
     } as Category;
 
     const categoryServices = serviceRows
